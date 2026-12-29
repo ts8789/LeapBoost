@@ -333,7 +333,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadSavedState() {
         val prefs = getSharedPreferences(AudioBoostService.PREFS, Context.MODE_PRIVATE)
-        val savedBootStart = prefs.getBoolean(AudioBoostService.KEY_BOOT_START, true)
+        val savedBootStart = prefs.getBoolean(AudioBoostService.KEY_BOOT_START, false)
         val savedCallBoost = prefs.getBoolean(AudioBoostService.KEY_CALL_BOOST, false)
         val savedGaming = prefs.getBoolean(AudioBoostService.KEY_GAMING_MODE, false)
 
@@ -423,8 +423,8 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         val intent = Intent(this, AudioBoostService::class.java)
-            .putExtra(AudioBoostService.EXTRA_START_AT_HALF, true)
-        // Opening the app restarts the 50 % boost; the system volume is left alone.
+        // Starting an already-running service changes nothing in it — the engine keeps its
+        // state and the system volume is left alone.
         ContextCompat.startForegroundService(this, intent)
         isBound = bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
     }

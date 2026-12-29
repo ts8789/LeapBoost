@@ -27,17 +27,13 @@ class AudioController(private val context: Context) {
          * limiter for most of its gain, and flattening a song that far costs more than the
          * extra loudness is worth.
          */
-        const val BOOST_ON = 6f
+        const val BOOST_ON = 5f
 
         /**
-         * A boost the user explicitly asked for (50 % start boost = 5f on the 0–10 scale)
-         * must survive as given; only legacy stacks (0–100 scale, tiles) map to BOOST_ON.
+         * Boost used to be a slider. Every reader of a stored boost goes through this, so any
+         * value an older build saved means the same thing today: on.
          */
-        fun migrateBoost(level: Float): Float = when {
-            level <= 0f -> 0f
-            level > MAX_BOOST_PERCENT -> BOOST_ON
-            else -> level
-        }
+        fun migrateBoost(level: Float): Float = if (level > 0f) BOOST_ON else 0f
 
         private const val CHANNELS = 2
 

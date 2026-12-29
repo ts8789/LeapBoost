@@ -7,14 +7,15 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 
 /**
- * Starts the boost engine after the device boots, regardless of the in-app switch, so
- * LeapBoost is always active after a restart. Listens for BOOT_COMPLETED and the
- * QUICKBOOT_POWERON some vendors send after a fast boot.
+ * Starts the engine at boot when the user asked for it.
+ *
+ * Listens for `BOOT_COMPLETED` and for the `QUICKBOOT_POWERON` some vendors (HTC and others) send
+ * instead after a fast boot. The latter is not a protected broadcast, so the receiver must stay
+ * unexported: the system can still reach it, another installed app cannot fire it.
  */
 class BootReceiver : BroadcastReceiver() {
     private companion object {
         const val ACTION_QUICKBOOT_POWERON = "android.intent.action.QUICKBOOT_POWERON"
-        const val TAG = "LeapBoost/Boot"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -22,16 +23,23 @@ class BootReceiver : BroadcastReceiver() {
             intent.action != ACTION_QUICKBOOT_POWERON
         ) return
 
-        // The service restores every saved setting itself (50 % boost, modes, volume untouched).
+        val prefs = context.getSharedPreferences(AudioBoostService.PREFS, Context.MODE_PRIVATE)
+        val bootStart = prefs.getBoolean(AudioBoostService.KEY_BOOT_START, false)
+        val boostLevel = prefs.getFloat(AudioBoostService.KEY_BOOST, 0f)
+        val enhance = prefs.getBoolean(AudioBoostService.KEY_ENHANCE, false)
+        val callBoost = prefs.getBoolean(AudioBoostService.KEY_CALL_BOOST, false)
+
+        // Enhancement or call-boost alone are worth starting for — both work at zero media boost.
+        if (!bootStart || (boostLevel <= 0f && !enhance && !callBoost)) return
+
+        // No extras: the service restores every saved setting itself on its first start, and
+        // never touches the system volume.
         try {
-            ContextCompat.startForegroundService(
-                context,
-                Intent(context, AudioBoostService::class.java)
-            )
+            ContextCompat.startForegroundService(context, Intent(context, AudioBoostService::class.java))
         } catch (e: Exception) {
-            // ForegroundServiceStartNotAllowedException and friends: a refused start must
-            // not crash the app at boot.
-            Log.w(TAG, "could not start the engine at boot", e)
+            // ForegroundServiceStartNotAllowedException and friends: a refused start must not
+            // crash the app at boot.
+            Log.w("LeapBoost/Boot", "could not start the engine at boot", e)
         }
     }
 }

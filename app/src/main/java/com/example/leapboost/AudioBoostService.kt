@@ -74,7 +74,6 @@ class AudioBoostService : Service() {
         const val CHANNEL_ID = "boostx_service"
         const val NOTIFICATION_ID = 1
         const val EXTRA_BOOST = "boost_level"
-        const val EXTRA_START_AT_HALF = "start_at_half"
         const val ACTION_STOP = "com.example.leapboost.STOP"
 
         /**
@@ -105,9 +104,6 @@ class AudioBoostService : Service() {
         const val KEY_CALL_BOOST = "call_boost_enabled"
         const val KEY_GAMING_MODE = "gaming_mode_enabled"
         const val KEY_BOOT_START = "boot_start"
-
-        /** Boost applied on the very first launch of a fresh install. */
-        const val DEFAULT_BOOST = 5f
     }
 
     override fun onCreate() {
@@ -129,19 +125,6 @@ class AudioBoostService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.getBooleanExtra(EXTRA_START_AT_HALF, false) == true) {
-            // Opening the app (or booting) forces the 50 % start boost again.
-            prefs().edit { putFloat(KEY_BOOST, DEFAULT_BOOST) }
-            intent.removeExtra(EXTRA_START_AT_HALF)
-            if (restored) {
-                audioController.applyBoost(DEFAULT_BOOST)
-                boostLevel = audioController.boostLevel
-                savePrefs()
-                listener?.onSettingsChanged()
-                updateNotification()
-                return START_STICKY
-            }
-        }
         if (intent?.action == ACTION_STOP) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -197,7 +180,7 @@ class AudioBoostService : Service() {
      */
     private fun restoreSavedSettings(intent: Intent?) {
         val savedPrefs = prefs()
-        val savedBoost = savedPrefs.getFloat(KEY_BOOST, DEFAULT_BOOST)
+        val savedBoost = savedPrefs.getFloat(KEY_BOOST, 0f)
         val requestedBoost = intent?.getFloatExtra(EXTRA_BOOST, savedBoost) ?: savedBoost
 
         // Voicing before the boost, so the first frames are already shaped.

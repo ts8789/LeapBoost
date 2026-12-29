@@ -13,8 +13,8 @@ android {
         // go through ContextCompat or an SDK_INT guard.
         minSdk = 24
         targetSdk = 30
-        versionCode = 4
-        versionName = "2.1"
+        versionCode = 5
+        versionName = "2.2"
 
     }
 
