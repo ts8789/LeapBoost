@@ -26,9 +26,7 @@ class BootReceiver : BroadcastReceiver() {
         try {
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, AudioBoostService::class.java).putExtra(
-                    AudioBoostService.EXTRA_START_AT_HALF, true
-                )
+                Intent(context, AudioBoostService::class.java)
             )
         } catch (e: Exception) {
             // ForegroundServiceStartNotAllowedException and friends: a refused start must

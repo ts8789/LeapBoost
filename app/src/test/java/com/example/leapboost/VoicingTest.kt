@@ -171,9 +171,13 @@ class VoicingTest {
     }
 
     @Test
-    fun `whatever boost an older build saved now means on`() {
+    fun `a stored boost in percent survives, and legacy stacks mean on`() {
         assertEquals(0f, AudioController.migrateBoost(0f), 0f)
-        for (saved in listOf(0.5f, 5f, 10f, 50f, 100f)) {
+        // Stored as a value on the 0–10 boost scale: keep it, so 5f means 50 %.
+        assertEquals(5f, AudioController.migrateBoost(5f), 0f)
+        assertEquals(6f, AudioController.migrateBoost(6f), 0f)
+        // Legacy 0–100 stacks and the old quick-tile values still mean "on".
+        for (saved in listOf(50f, 100f)) {
             assertEquals(AudioController.BOOST_ON, AudioController.migrateBoost(saved), 0f)
         }
     }
