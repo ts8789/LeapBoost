@@ -885,7 +885,6 @@ class AudioController(private val context: Context) {
         applyAll()
         restartIfNeeded()
         onHeadroomChanged?.invoke()
-        emitCurrentDevice()
 
         return RouteChange.CHANGED
     }
@@ -901,15 +900,6 @@ class AudioController(private val context: Context) {
      * before any UI binds — without this the activity would sit waiting for a change that
      * already happened, and never show the profile bar for headphones already connected.
      */
-    fun emitCurrentDevice() {
-        val device = lastActiveDevice ?: return
-        val profileKey = DeviceProfileManager(context)
-            .profileKey(device.type, device.productName)
-        val isBt = route == HardwareProfile.Route.BLUETOOTH ||
-            route == HardwareProfile.Route.BLUETOOTH_LE
-        onDeviceChanged?.invoke(profileKey, device.productName.toString(), isBt)
-    }
-
     /** Description of the output in use right now, without waiting for it to change. */
     fun describeCurrentDevice(): String? = lastActiveDevice?.let { buildDeviceInfoString(it) }
 

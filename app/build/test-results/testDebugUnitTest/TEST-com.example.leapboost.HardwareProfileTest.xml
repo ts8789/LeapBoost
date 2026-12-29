@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.leapboost.HardwareProfileTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-29T20:45:33" hostname="localhost" time="0.051">
+  <properties/>
+  <testcase name="unknown device types fall back to the conservative OTHER route" classname="com.example.leapboost.HardwareProfileTest" time="0.008"/>
+  <testcase name="LE audio device types route to the bluetooth-LE budget" classname="com.example.leapboost.HardwareProfileTest" time="0.0"/>
+  <testcase name="thermal scale is monotonically non-increasing as the device heats up" classname="com.example.leapboost.HardwareProfileTest" time="0.027"/>
+  <testcase name="dolby derating lowers the ceiling" classname="com.example.leapboost.HardwareProfileTest" time="0.003"/>
+  <testcase name="ultra tier is never quieter than mainstream on the same route" classname="com.example.leapboost.HardwareProfileTest" time="0.007"/>
+  <testcase name="thermal scaling shrinks the ceiling and never goes negative" classname="com.example.leapboost.HardwareProfileTest" time="0.0"/>
+  <testcase name="air scaling never inverts or exceeds unity" classname="com.example.leapboost.HardwareProfileTest" time="0.001"/>
+  <testcase name="earpiece is the most conservative route of all" classname="com.example.leapboost.HardwareProfileTest" time="0.001"/>
+  <testcase name="a standard A2DP link scales the air bands back the hardest" classname="com.example.leapboost.HardwareProfileTest" time="0.0"/>
+  <testcase name="headphone routes get more headroom than the built-in speaker" classname="com.example.leapboost.HardwareProfileTest" time="0.001"/>
+  <testcase name="missing limiter caps every route at the unlimited-path maximum" classname="com.example.leapboost.HardwareProfileTest" time="0.0"/>
+  <testcase name="speaker-safe is treated exactly like the built-in speaker" classname="com.example.leapboost.HardwareProfileTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
