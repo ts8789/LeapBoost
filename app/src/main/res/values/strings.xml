@@ -1,115 +1,191 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="api_level_label">API Level:</string>
-    <string name="app_info_title">App Info</string>
-    <string name="app_name">LeapBoost</string>
-    <string name="balance_center">Center</string>
-    <string name="balance_label">Balance</string>
-    <string name="balance_left_format">L %d%%</string>
-    <string name="balance_right_format">R %d%%</string>
-    <string name="balance_slider_desc">Left-right balance slider</string>
-    <string name="battery_opt_message">Disable battery optimization so BoostX stays active when the screen is off.</string>
-    <string name="battery_opt_title">Battery Optimization</string>
-    <string name="boost_ceiling_dynamic">Up to %1$s on this output — %2$s</string>
-    <string name="boost_ceiling_hint">Capped at 10% of full scale — clean gain, no clipping.</string>
-    <string name="boost_gain_format">%1$.1f%% · %2$s</string>
-    <string name="boost_label">Boost: </string>
-    <string name="boost_slider_desc">Boost level slider</string>
-    <string name="boost_value_format">%.1f%%</string>
-    <string name="call_boost_hint">Raises call volume to the system maximum automatically when a call starts (cellular or VoIP). BoostX cannot re-EQ call audio on all devices — this only controls volume.</string>
-    <string name="call_boost_label">Boost Calls</string>
-    <string name="cancel_label">Cancel</string>
-    <string name="channels_label">Channels:</string>
-    <string name="clarity_label">Clarity</string>
-    <string name="clarity_slider_desc">Clarity level slider</string>
-    <string name="codec_a2dp_standard" translatable="false">AAC / SBC</string>
-    <string name="codec_aptx_adaptive">Snapdragon Sound · aptX Adaptive</string>
-    <string name="codec_le_lc3" translatable="false">LE Audio · LC3</string>
-    <string name="codec_le_lc">LE Audio</string>
-    <string name="codec_hires_pcm">PCM Float · Hi-Res</string>
-    <string name="codec_label">Codec:</string>
-    <string name="codec_ldac">LDAC</string>
-    <string name="codec_ldac_hires">LDAC · Hi-Res 96 kHz</string>
-    <string name="codec_standard_note">This link is on a standard codec (AAC or SBC), so BoostX has scaled its top-octave lift back to avoid amplifying compression artefacts. Enable LDAC in Developer options to restore the full range.</string>
-    <string name="compare_active_label">Release to Restore</string>
-    <string name="compare_button_label">Hold to Compare</string>
-    <string name="depth_label">Depth</string>
-    <string name="depth_slider_desc">Depth level slider</string>
+    <!-- Default (English). Translations: values-ar, values-nl. -->
+
+    <string name="app_name" translatable="false">LeapBoost</string>
+
+    <string name="output_device_unknown">Output device: unknown</string>
+    <string name="volume_label">Volume</string>
+    <string name="volume_slider_desc">Volume level slider</string>
+    <string name="boost_label">Louder</string>
+    <string name="start_on_boot_label">Start on boot</string>
+
+    <!-- Sound enhancement -->
+    <string name="enhance_hint_dolby">Dolby Atmos is active and re-tunes the sound after LeapBoost. Turn it off in Settings › Sounds › Sound quality and effects for a clean result.</string>
+    <string name="enhance_hint_legacy">This device predates the multiband engine, so the modes run on the classic equalizer with a coarser curve.</string>
+
+    <!-- System-wide processing -->
+    <string name="capture_title">System-wide processing</string>
+    <string name="capture_hint">Processes the sound of every app — YouTube, games, any player. It mutes each app at the source and plays a processed copy in its place, so you never hear both.</string>
+    <string name="capture_label">Enable system-wide processing</string>
+    <string name="capture_warning">Adds delay: the sound runs slightly behind the picture. Hardly noticeable with music, it may bother you with video; it is automatically set to the lowest your device can sustain. Equalizer, compression, widening, boost and limiter move into software and follow your changes immediately, and the system effects stop automatically.</string>
+    <string name="capture_notification">System-wide processing is running</string>
+
+    <!-- One-time setup -->
+    <string name="capture_setup_title">One-time setup required</string>
+    <string name="capture_setup_hint">Android does not grant these permissions to apps directly. Run the following commands over ADB from a computer, or through Shizuku on the device itself. They stay in effect after a restart.</string>
+    <string name="capture_copy_commands">Copy commands</string>
+    <string name="capture_copied">Commands copied</string>
+    <string name="capture_setup_done">Setup complete ✓</string>
+    <string name="capture_needs_setup">Setup is incomplete — run the commands below first.</string>
+    <string name="capture_needs_record_permission">The recording permission is needed to capture app audio — the microphone is not opened.</string>
+    <string name="capture_no_projection">Could not get permission to capture audio.</string>
+    <string name="capture_failed">Could not open the capture path.</string>
+
+    <!-- %1$s = delay of the processed copy in ms, %2$s = names of the processed apps -->
+    <string name="capture_running_apps">Running · delay ~%1$s ms · processing: %2$s</string>
+
+    <!-- %1$s = delay of the processed copy in ms -->
+    <string name="capture_running_idle">Running · delay ~%1$s ms · no app is playing sound right now</string>
+
+    <!-- %s = names of apps playing unprocessed -->
+    <string name="capture_unprocessed">Unprocessed: %s</string>
+
+    <!-- Placed between app names in the two lines above -->
+    <string name="list_separator">", "</string>
+    <string name="capture_blocked_note">Apps that block capture of their audio, and games that use the fast audio path, stay unprocessed and are not muted — so they neither go silent nor play twice. If blocking is not detected in advance, only that app is unmuted within two seconds and processing continues for the others.</string>
+    <string name="capture_control_lost">Another app is controlling the same audio effects (an equalizer or audio app) — system-wide processing was stopped so you do not hear the sound twice.</string>
+    <string name="capture_projection_ended">The system stopped the capture permission — from the status bar, or because another app started screen recording or casting.</string>
+    <string name="capture_audio_lost">The audio path was lost and could not be reopened — turn system-wide processing on again.</string>
+    <string name="capture_scan_failed">Reading the audio sessions failed several times in a row — processing was stopped so no app stays muted.</string>
+    <string name="capture_stopped_title">System-wide processing stopped</string>
+    <string name="capture_channel_name">System-wide processing</string>
+    <string name="capture_channel_desc">Keeps audio processing for all apps active</string>
+
+    <!-- Call boost -->
+    <string name="call_boost_label">Boost calls</string>
+    <string name="call_boost_hint">Raises call volume to maximum automatically when a call starts (cellular or internet). LeapBoost cannot change the tone of call audio on every device — this only controls volume.</string>
+
+    <!-- Gaming mode -->
+    <string name="gaming_mode_label">Gaming mode</string>
+    <string name="gaming_mode_hint">Shortens the processing chain to equalizer, boost and peak protection. Multiband compression softens sharp hits and stereo widening blurs direction — in games, precision matters more than width.</string>
+    <string name="gaming_mode_active">Gaming mode is on — compression and widening are off for sharper hits and more precise direction.</string>
+
+    <!-- Hold to compare -->
+    <string name="compare_button_label">Hold to compare</string>
+    <string name="compare_active_label">Release to restore</string>
+
+    <!-- Effects failure banner -->
+    <string name="effects_failed_title">Audio effects unavailable</string>
+    <string name="effects_failed_message">LeapBoost could not attach to the system audio engine. This can happen right after boot — try again.</string>
+    <string name="retry_button">Retry</string>
+
+    <string name="preset_balanced">Best for listening</string>
+    <string name="preset_vocal">Vocals</string>
+    <string name="preset_bass">Deep bass</string>
+    <string name="preset_movie">Cinema</string>
+    <string name="preset_night">Night</string>
+    <string name="preset_ultra">Signature</string>
+
+    <string name="app_info_title">App info</string>
+    <string name="version_label">Version:</string>
+    <string name="device_label">Device:</string>
+    <string name="api_level_label">API level:</string>
     <string name="developer_label">Developer:</string>
-    <string name="device_ble_audio">LE Audio</string>
-    <string name="device_bluetooth">Bluetooth</string>
-    <string name="device_earpiece">Earpiece</string>
-    <string name="device_hdmi">HDMI Output</string>
-    <string name="device_hearing_aid">Hearing Aid</string>
+    <string name="source_label">Source:</string>
+    <string name="session_id_label">Session ID:</string>
+    <string name="package_label">Package:</string>
+    <string name="warning_text">Warning: excessive boost may distort audio or harm speakers.</string>
+
+    <string name="no_device_detected">No active output device detected</string>
+    <string name="device_name_label">Device name:</string>
+    <string name="device_type_label">Device type:</string>
     <string name="device_id_label">Device ID:</string>
-    <string name="device_line_out">Line Out</string>
-    <string name="device_name_label">Device Name:</string>
-    <string name="device_speaker">Device Speaker</string>
-    <string name="device_type_label">Device Type:</string>
-    <string name="device_unknown">Unknown Device</string>
-    <string name="device_usb_audio">USB Audio</string>
-    <string name="device_wired_headphones">Wired Headphones</string>
-    <string name="dolby_absent">No Dolby</string>
-    <string name="dolby_active">Dolby Atmos ✓</string>
-    <string name="effects_failed_message">BoostX couldn\'t attach to the system audio engine. This can happen right after boot — try again.</string>
-    <string name="effects_failed_title">Audio Effects Unavailable</string>
+    <string name="channels_label">Channels:</string>
     <string name="encodings_label">Encodings:</string>
-    <string name="engine_label">Engine: %s</string>
-    <string name="enhance_hint">Clarity lifts detail and cuts muddiness. Depth adds sub-bass and stereo width. Both are peak-limited.</string>
-    <string name="enhance_hint_dolby">Dolby Atmos is active and re-EQs the mix after BoostX. Turn it off in Settings › Sounds › Sound quality and effects for a clean result.</string>
-    <string name="enhance_hint_legacy">This device predates the multiband engine — clarity and depth run on the classic equalizer, with a coarser curve.</string>
-    <string name="enhance_label">Sound Enhancement</string>
-    <string name="format_unknown">Unknown Format</string>
-    <string name="gradual_label">Gradual</string>
-    <string name="hardware_multipoint_note">More than one Bluetooth sink is connected. Processing follows whichever output is actually playing.</string>
-    <string name="hardware_spatializer_note">System Spatial Audio is on; BoostX has stepped its own widening back to avoid smearing the centre image.</string>
-    <string name="hardware_thermal_warning">Device is warm — boost ceiling reduced to protect the amplifier.</string>
-    <string name="hardware_title">Hardware</string>
-    <string name="headroom_format">%1$s · %2$s</string>
+    <string name="sample_rates_label">Sample rates:</string>
+    <string name="codec_label">Codec:</string>
+    <string name="link_label">Link:</string>
     <string name="headroom_label">Headroom:</string>
+    <string name="latency_label">Latency:</string>
+    <string name="format_unknown">Unknown format</string>
+
+    <string name="device_bluetooth">Bluetooth</string>
+    <string name="device_ble_audio">LE Audio</string>
+    <string name="device_hearing_aid">Hearing aid</string>
+    <string name="device_wired_headphones">Wired headphones</string>
+    <string name="device_usb_audio">USB audio</string>
+    <string name="device_hdmi">HDMI output</string>
+    <string name="device_line_out">Line out</string>
+    <string name="device_speaker">Device speaker</string>
+    <string name="device_earpiece">Earpiece</string>
+    <string name="device_unknown">Unknown device</string>
+
+    <string name="codec_standard_note">This link is on a standard codec (AAC or SBC), so LeapBoost has scaled its top-octave lift back to avoid amplifying compression artefacts. Enable LDAC in Developer options to restore the full range.</string>
+
+    <!-- %1$s = local output burst in ms -->
+    <string name="latency_local_format">%1$s (local output, excludes the Bluetooth link)</string>
+
+    <!-- Headroom — how much gain this output can take, and what decides it -->
+    <string name="headroom_format">%1$s · %2$s</string>
     <string name="headroom_limited">peak-limited</string>
     <string name="headroom_thermal">reduced, device is hot</string>
     <string name="headroom_unlimited_path">no limiter, capped</string>
-    <string name="latency_label">Latency:</string>
-    <string name="latency_local_format">%1$s (local output, excludes the Bluetooth link)</string>
-    <string name="link_label">Link:</string>
-    <string name="max_boost_label">Max: %.1f%%</string>
-    <string name="no_device_detected">No Active Output Device Detected</string>
-    <string name="noise_gate_hint">Cuts background hiss under quiet speech — good for podcasts and voice notes.</string>
-    <string name="noise_gate_label">Noise Gate</string>
-    <string name="normalize_hint">Evens out volume jumps between tracks and apps in real time. Works within the same safety ceiling as Boost.</string>
-    <string name="normalize_label">Auto Loudness</string>
-    <string name="output_device_unknown">Output Device: Unknown</string>
-    <string name="package_label">Package:</string>
-    <string name="preset_balanced">Balanced</string>
-    <string name="preset_bass">Bass</string>
-    <string name="preset_movie">Movie</string>
-    <string name="preset_night">Night</string>
-    <string name="preset_vocal">Vocal</string>
+
+    <!-- Service notifications -->
+    <string name="service_channel_name">LeapBoost audio service</string>
+    <string name="service_channel_desc">Keeps the audio boost active while the screen is off</string>
+    <string name="service_boost_active">Louder is on</string>
+    <string name="service_boost_and_enhance">%s · louder</string>
+    <string name="service_enhance_only">Playing through: %s</string>
+    <string name="service_boost_off">Off — tap to choose a sound</string>
+    <string name="service_stop">Stop</string>
+    <string name="service_running">● Running in background</string>
+    <string name="service_stopped">○ Service not running</string>
+
+    <!-- Quick Settings tile -->
+    <string name="tile_off">Off</string>
+    <string name="tile_enhance_only">Enhance</string>
+
+    <!-- Hardware facts -->
+    <string name="dolby_active">Dolby Atmos ✓</string>
+    <string name="spatializer_active">Spatial audio ✓</string>
+    <string name="engine_label">Engine: %s</string>
+    <string name="hardware_title">Hardware</string>
+    <string name="hardware_thermal_warning">Device is warm — the boost ceiling was reduced to protect the amplifier.</string>
+    <string name="hardware_spatializer_note">System spatial audio is on; LeapBoost has stepped its own widening back to avoid smearing the centre image.</string>
+    <string name="hardware_multipoint_note">More than one Bluetooth output is connected. Processing follows whichever output is actually playing.</string>
+
+    <!-- Device profiles -->
     <string name="profile_loaded">%s — profile loaded</string>
     <string name="profile_none">%s — no saved profile</string>
     <string name="profile_saved">Profile saved for %s</string>
-    <string name="retry_button">Retry</string>
-    <string name="sample_rates_label">Sample Rates:</string>
-    <string name="save_profile">Save Profile</string>
-    <string name="service_boost_active">Boost %.1f%% aktiv</string>
-    <string name="service_boost_and_enhance">Boost %1$.1f%% · %2$s — Active</string>
-    <string name="service_boost_off">Boost off — tap to configure</string>
-    <string name="service_channel_desc">Keeps the audio boost running in the background</string>
-    <string name="service_channel_name">LeapBoost</string>
-    <string name="service_enhance_only">Enhancement on · %s</string>
-    <string name="service_running">● Running in background</string>
-    <string name="service_stop">Stoppen</string>
-    <string name="service_stopped">○ Service not running</string>
-    <string name="session_id_label">Session ID:</string>
+    <string name="save_profile">Save profile</string>
+
+    <!-- Battery optimisation -->
+    <string name="battery_opt_title">Battery optimization</string>
+    <string name="battery_opt_message">Disable battery optimization so LeapBoost stays active when the screen is off.</string>
     <string name="settings_label">Settings</string>
-    <string name="source_label">Source:</string>
-    <string name="spatializer_active">Spatial Audio ✓</string>
-    <string name="start_on_boot_label">Start on Boot</string>
-    <string name="tile_enhance_only">Enhance</string>
-    <string name="tile_off">Off</string>
-    <string name="version_label">Version:</string>
-    <string name="volume_label">Volume: </string>
-    <string name="volume_slider_desc">Volume level slider</string>
-    <string name="warning_text">Warning: Excessive boost may distort audio or harm speakers.</string>
+    <string name="cancel_label">Cancel</string>
+
+    <!-- Technical names and symbols, the same in every language -->
+    <string name="info_icon" translatable="false">ⓘ</string>
+    <string name="codec_ldac_hires" translatable="false">LDAC · Hi-Res 96 kHz</string>
+    <string name="codec_ldac" translatable="false">LDAC</string>
+    <string name="codec_a2dp_standard" translatable="false">AAC / SBC</string>
+    <string name="codec_aptx_adaptive" translatable="false">Snapdragon Sound · aptX Adaptive</string>
+    <string name="codec_le_lc3" translatable="false">LE Audio · LC3</string>
+    <string name="codec_hires_pcm" translatable="false">PCM Float · Hi-Res</string>
+
+    <!-- Ready-made modes and the parts of them that can be cancelled -->
+    <string name="modes_title">Choose your sound</string>
+    <string name="mode_off_hint">Tap one and you hear it right away.</string>
+    <string name="mode_on_hint">Now on: %s. Tap it again to turn it off.</string>
+    <string name="preset_balanced_hint">Natural balance for any song</string>
+    <string name="preset_ultra_hint">Full bass, detail and width</string>
+    <string name="preset_bass_hint">Deeper, with more punch</string>
+    <string name="preset_vocal_hint">The singer closer and clearer</string>
+    <string name="preset_movie_hint">Wide, with clearer dialogue</string>
+    <string name="preset_night_hint">Lifts the quiet, tames the loud</string>
+    <string name="features_title">Extras</string>
+    <string name="features_hint">Tap to turn one on or off. The settings are done for you.</string>
+    <string name="boost_hint">Raises the volume and protects the peaks</string>
+    <string name="feature_bass">Bass</string>
+    <string name="feature_bass_hint">Depth in the low notes</string>
+    <string name="feature_clarity">Clarity</string>
+    <string name="feature_clarity_hint">Detail in voices and instruments</string>
+    <string name="feature_space">Space</string>
+    <string name="feature_space_hint">A wider stage</string>
+    <string name="feature_fullness">Low-volume fullness</string>
+    <string name="feature_fullness_hint">Bass you can still hear when it is quiet</string>
 </resources>

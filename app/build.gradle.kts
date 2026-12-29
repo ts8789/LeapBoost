@@ -9,13 +9,13 @@ android {
 
     defaultConfig {
         applicationId = "com.example.leapboost"
-        // Built for Android 11; works on newer versions too (no extra FGS types needed).
-        minSdk = 26
+        // Android 7.0. The Oreo-only calls (startForegroundService, notification channels)
+        // go through ContextCompat or an SDK_INT guard.
+        minSdk = 24
         targetSdk = 30
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "2.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -28,18 +28,26 @@ android {
         }
     }
     testOptions {
+        // The hardware maths is pure, but it reads android.* constants — keep stubbed
+        // framework calls returning defaults instead of throwing.
         unitTests.isReturnDefaultValues = true
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions {
-        jvmTarget = "17"
+        jvmTarget = "11"
     }
 }
 
 dependencies {
+
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+
     testImplementation("junit:junit:4.13.2")
+
+
 }

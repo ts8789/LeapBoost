@@ -1,12 +1,17 @@
 package com.example.leapboost
 
+import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
+import java.util.Locale
 
 /**
  * Everything BoostX knows about the silicon and the transducers it is driving.
@@ -39,7 +44,11 @@ class HardwareProfile(private val context: Context) {
     enum class CodecTier { LDAC_HIRES, LDAC, APTX_ADAPTIVE, LE_LC3, HIRES_PCM, A2DP_STANDARD, UNKNOWN }
 
     companion object {
-        /** True-peak ceiling the limiter holds. Nothing may be louder than this, ever. */
+        /**
+         * Peak ceiling at the end of the chain, in dBFS. The software chain's lookahead limiter
+         * holds it exactly; the platform limiter detects RMS rather than peaks and has its own
+         * threshold, see [PlatformChain].
+         */
         const val LIMITER_CEILING_DB = -1f
 
         /**
@@ -48,6 +57,9 @@ class HardwareProfile(private val context: Context) {
          * clipping, so the legacy path stays at the old conservative headroom.
          */
         const val UNLIMITED_PATH_MAX_DB = 4f
+
+        /** What a muted stream counts as: below anything the voicing still responds to. */
+        private const val MUTED_DB = 60f
 
         /** Dolby applies its own make-up gain after us — leave room for it. */
         private const val DOLBY_DERATE = 0.6f
@@ -62,32 +74,23 @@ class HardwareProfile(private val context: Context) {
         /**
          * Flagship-class boards. Keyed on the platform code name because [Build.SOC_MODEL]
          * only exists from API 31 and OEMs are inconsistent about what they put in it.
+         *
+         * Snapdragon only. Tuned on two devices — Galaxy S21 (`lahaina`) and
+         * Galaxy S25 Ultra (`sun`).
+         * Non-Qualcomm boards used to be listed here too; they only ever fed a display label,
+         * and keeping them implied a breadth of support the rest of the code does not have.
+         * Anything unrecognised still falls through to
+         * [Tier.MAINSTREAM] and its conservative ceiling, which is the correct answer for a
+         * chip nobody tested.
          */
         private val FLAGSHIP_BOARDS = mapOf(
-            // Qualcomm
             "lahaina" to "Snapdragon 888",
             "taro" to "Snapdragon 8 Gen 1",
             "waipio" to "Snapdragon 8 Gen 1",
             "kalama" to "Snapdragon 8 Gen 2",
             "pineapple" to "Snapdragon 8 Gen 3",
             "sun" to "Snapdragon 8 Elite",
-            "kaanapali" to "Snapdragon 8 Elite Gen 5",
-            // Samsung Exynos
-            "exynos2100" to "Exynos 2100",
-            "s5e9925" to "Exynos 2200",
-            "s5e9935" to "Exynos 2300",
-            "s5e9945" to "Exynos 2400",
-            "s5e9955" to "Exynos 2500",
-            // Google Tensor
-            "gs101" to "Tensor G1",
-            "gs201" to "Tensor G2",
-            "zuma" to "Tensor G3",
-            "zumapro" to "Tensor G4",
-            // MediaTek Dimensity flagships
-            "mt6983" to "Dimensity 9000",
-            "mt6985" to "Dimensity 9200",
-            "mt6989" to "Dimensity 9300",
-            "mt6991" to "Dimensity 9400"
+            "kaanapali" to "Snapdragon 8 Elite Gen 5"
         )
 
         /**
@@ -305,7 +308,11 @@ class HardwareProfile(private val context: Context) {
 
     private var thermalListener: PowerManager.OnThermalStatusChangedListener? = null
 
-    /** Latest known throttling level; [PowerManager.THERMAL_STATUS_NONE] until told otherwise. */
+    /**
+     * Latest known throttling level; [PowerManager.THERMAL_STATUS_NONE] until told otherwise.
+     * The constant is inlined as 0 at compile time, so reading it is safe below API 29 too.
+     */
+    @SuppressLint("InlinedApi")
     var thermalStatus: Int = PowerManager.THERMAL_STATUS_NONE
         private set
 
@@ -340,6 +347,52 @@ class HardwareProfile(private val context: Context) {
             }
         }
         thermalListener = null
+    }
+
+    // ── Media volume ──────────────────────────────────────────────────────────
+
+    private var volumeReceiver: BroadcastReceiver? = null
+
+    /** How far the media volume is below its maximum on an output of [deviceType], in dB. */
+    @SuppressLint("WrongConstant") // The type always comes from the system's own device list.
+    fun mediaAttenuationDb(deviceType: Int): Float {
+        val stream = AudioManager.STREAM_MUSIC
+        val index = audioManager.getStreamVolume(stream)
+        val max = audioManager.getStreamMaxVolume(stream)
+        if (max <= 0) return 0f
+        val drop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            audioManager.getStreamVolumeDb(stream, max, deviceType) -
+                audioManager.getStreamVolumeDb(stream, index, deviceType)
+        } else {
+            // Android's default media curve falls roughly 50 dB over the whole range.
+            50f * (1 - index.toFloat() / max)
+        }
+        // A muted stream reports minus infinity.
+        return if (drop.isFinite()) drop.coerceIn(0f, MUTED_DB) else MUTED_DB
+    }
+
+    /** [onChanged] fires on the main thread each time the media volume moves a step. */
+    fun startVolumeMonitoring(onChanged: () -> Unit) {
+        if (volumeReceiver != null) return
+        var last = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val now = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                if (now == last) return
+                last = now
+                onChanged()
+            }
+        }
+        ContextCompat.registerReceiver(
+            context, receiver, IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        volumeReceiver = receiver
+    }
+
+    fun stopVolumeMonitoring() {
+        volumeReceiver?.let { context.unregisterReceiver(it) }
+        volumeReceiver = null
     }
 
     // ── Routing ───────────────────────────────────────────────────────────────
@@ -425,7 +478,9 @@ class HardwareProfile(private val context: Context) {
 
         val topRate = rates.maxOrNull() ?: return ""
         val khz = topRate / 1000f
-        val rateText = if (khz % 1f == 0f) "${khz.toInt()} kHz" else String.format("%.1f kHz", khz)
+        // Pinned to Locale.US for the same reason as everything in Format: one digit system.
+        val rateText = if (khz % 1f == 0f) "${khz.toInt()} kHz"
+                       else String.format(Locale.US, "%.1f kHz", khz)
         return if (channels > 0) "$rateText · ${channels}ch" else rateText
     }
 
