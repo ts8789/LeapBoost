@@ -13,4 +13,7 @@ Fork von [BoostX](https://github.com/AumGupta/BoostX) (MIT-Lizenz), basierend au
 - Paket `de.meepire.leapwoofer`, `targetSdk = 30`, `minSdk = 24`
 
 Build: `./gradlew assembleRelease` (JDK 17, Android SDK 35). Release wird mit dem Projekt-Keystore signiert (CI über GitHub-Secrets).
-APK: `apk/LeapWoofer-3.0-release.apk`.
+APK: `apk/LeapWoofer-00.261230.00-release.apk`.
+
+Versionierung: `xx.yymmdd.zz` (xx Hauptversion, yymmdd Releasedatum, zz Tagesnummer ab 00),
+`versionCode = xx·100000000 + yymmdd·100 + zz`.

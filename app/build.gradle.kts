@@ -13,8 +13,9 @@ android {
         // go through ContextCompat or an SDK_INT guard.
         minSdk = 24
         targetSdk = 30
-        versionCode = 6
-        versionName = "3.0"
+        // xx·100000000 + yymmdd·100 + zz
+        versionCode = 26123000
+        versionName = "00.261230.00"
 
     }
 
