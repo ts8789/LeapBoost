@@ -192,6 +192,27 @@ class AudioBoostService : Service() {
         prefs().edit { putBoolean(KEY_GAMING_MODE, enabled) }
     }
 
+    var expRaiseThreshold: Boolean
+        get() = audioController.experimentalRaiseThreshold
+        set(enabled) {
+            audioController.setExperimentalRaiseThreshold(enabled)
+            prefs().edit { putBoolean("exp_raise_threshold", enabled) }
+        }
+
+    var expRaiseCeiling: Boolean
+        get() = audioController.experimentalRaiseCeiling
+        set(enabled) {
+            audioController.setExperimentalRaiseCeiling(enabled)
+            prefs().edit { putBoolean("exp_raise_ceiling", enabled) }
+        }
+
+    var expMildLimiter: Boolean
+        get() = audioController.experimentalMildLimiter
+        set(enabled) {
+            audioController.setExperimentalMildLimiter(enabled)
+            prefs().edit { putBoolean("exp_mild_limiter", enabled) }
+        }
+
     /** Test microphone boost — lives only in the hidden developer box. */
     var micBoostEnabled: Boolean
         get() = audioController.micBoostEnabled

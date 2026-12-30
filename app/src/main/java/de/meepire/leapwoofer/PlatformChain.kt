@@ -18,7 +18,10 @@ data class PlatformChain(
     val eqGainsDb: List<Float>,
     /** One entry per [Voicing.MBC_CUTOFFS] band; the make-up gain is included. */
     val mbc: List<Voicing.MbcBand>,
-    val limiterThresholdDb: Float
+    val limiterThresholdDb: Float,
+    val limiterRatio: Float = LIMITER_RATIO,
+    val limiterAttackMs: Float = LIMITER_ATTACK_MS,
+    val limiterReleaseMs: Float = LIMITER_RELEASE_MS
 ) {
     companion object {
         /**
@@ -33,6 +36,13 @@ data class PlatformChain(
         const val LIMITER_RATIO = 20f
         const val LIMITER_ATTACK_MS = 2f
         const val LIMITER_RELEASE_MS = 120f
+
+        /** Experimental "milder limiter": lower ratio, slower attack (more punch, less safety). */
+        const val MILD_LIMITER_RATIO = 8f
+        const val MILD_LIMITER_ATTACK_MS = 5f
+
+        /** Experimental "raise limiter threshold": how much of the boost is added back. */
+        const val BOOST_THRESHOLD_FACTOR = 0.6f
 
         /**
          * The AOSP limiter — the one behind the effect on both target devices — measures the RMS
@@ -76,7 +86,9 @@ data class PlatformChain(
             boostGainDb: Float,
             route: HardwareProfile.Route,
             attenuationDb: Float,
-            gamingMode: Boolean
+            gamingMode: Boolean,
+            raiseLimiterThreshold: Boolean = false,
+            mildLimiter: Boolean = false
         ): PlatformChain {
             // Android applies the media volume before this effect sees the signal. Bluetooth is
             // the exception: the headset turns itself down and the signal stays at full scale.
@@ -93,8 +105,11 @@ data class PlatformChain(
                     band.copy(postGainDb = band.postGainDb + boostGainDb)
                 },
                 limiterThresholdDb = min(boostGainDb / 2, BOOST_LIMITER_MARGIN_DB).let { margin ->
-                    (if (Voicing.isSpeakerRoute(route)) SPEAKER_LIMITER_THRESHOLD_DB else LIMITER_THRESHOLD_DB) - margin
-                }
+                    val base = (if (Voicing.isSpeakerRoute(route)) SPEAKER_LIMITER_THRESHOLD_DB else LIMITER_THRESHOLD_DB) - margin
+                    if (raiseLimiterThreshold) base + boostGainDb * BOOST_THRESHOLD_FACTOR else base
+                },
+                limiterRatio = if (mildLimiter) MILD_LIMITER_RATIO else LIMITER_RATIO,
+                limiterAttackMs = if (mildLimiter) MILD_LIMITER_ATTACK_MS else LIMITER_ATTACK_MS
             )
         }
     }

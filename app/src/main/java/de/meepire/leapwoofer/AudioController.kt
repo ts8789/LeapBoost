@@ -195,6 +195,14 @@ class AudioController(private val context: Context) {
     var callBoostEnabled: Boolean = false
         private set
 
+    // Experimental options, exposed in the hidden developer box. All off by default.
+    var experimentalRaiseThreshold: Boolean = false
+        private set
+    var experimentalRaiseCeiling: Boolean = false
+        private set
+    var experimentalMildLimiter: Boolean = false
+        private set
+
     /**
      * Gaming chain: tone, gain and the limiter on a short block, with no multiband compression
      * and no stereo widening. Compression's attack softens the transients a game needs to land
@@ -237,10 +245,22 @@ class AudioController(private val context: Context) {
 
     /** Fixed make-up gain budget for the current route, in dB. */
     val gainCeilingDb: Float
-        get() = HardwareProfile.gainCeilingDb(
-            route = route,
-            limiterAvailable = limiterAvailable
-        )
+        get() {
+            val base = HardwareProfile.gainCeilingDb(
+                route = route,
+                limiterAvailable = limiterAvailable
+            )
+            if (!experimentalRaiseCeiling) return base
+            // Experimental: a few dB more on each route. Speaker has the least mechanical margin.
+            return base + when (route) {
+                HardwareProfile.Route.SPEAKER -> 3f
+                HardwareProfile.Route.EARPIECE -> 1.5f
+                HardwareProfile.Route.WIRED, HardwareProfile.Route.USB -> 2f
+                HardwareProfile.Route.BLUETOOTH, HardwareProfile.Route.BLUETOOTH_LE -> 2f
+                HardwareProfile.Route.HDMI, HardwareProfile.Route.LINE -> 2f
+                HardwareProfile.Route.OTHER -> 1.5f
+            }
+        }
 
     /** Clean gain the boost is currently asking for, in dB. */
     val boostGainDb: Float
@@ -509,6 +529,24 @@ class AudioController(private val context: Context) {
         applyAll()
     }
 
+    fun setExperimentalRaiseThreshold(enabled: Boolean) {
+        if (experimentalRaiseThreshold == enabled) return
+        experimentalRaiseThreshold = enabled
+        applyAll()
+    }
+
+    fun setExperimentalRaiseCeiling(enabled: Boolean) {
+        if (experimentalRaiseCeiling == enabled) return
+        experimentalRaiseCeiling = enabled
+        applyAll()
+    }
+
+    fun setExperimentalMildLimiter(enabled: Boolean) {
+        if (experimentalMildLimiter == enabled) return
+        experimentalMildLimiter = enabled
+        applyAll()
+    }
+
     fun setCallBoostEnabled(enabled: Boolean) {
         callBoostEnabled = enabled
         // Always clear first — onStartCommand calls this on every service (re)start, not just
@@ -557,7 +595,9 @@ class AudioController(private val context: Context) {
 
     private fun platformChain(): PlatformChain = PlatformChain.of(
         tone(), Voicing.density(enhanceEnabled, gamingModeEnabled, preset), boostGainDb,
-        route, attenuationDb, gamingModeEnabled
+        route, attenuationDb, gamingModeEnabled,
+        raiseLimiterThreshold = experimentalRaiseThreshold,
+        mildLimiter = experimentalMildLimiter
     )
 
     /**
@@ -614,7 +654,7 @@ class AudioController(private val context: Context) {
                 if (band != old?.mbc?.get(i)) dp.setMbcBandAllChannelsTo(i, mbcBand(i, band))
             }
             if (chain.limiterThresholdDb != old?.limiterThresholdDb) {
-                dp.setLimiterAllChannelsTo(limiter(chain.limiterThresholdDb))
+                dp.setLimiterAllChannelsTo(limiter(chain.limiterThresholdDb, chain))
             }
             appliedChain = chain
 
@@ -641,7 +681,7 @@ class AudioController(private val context: Context) {
             .setInputGainAllChannelsTo(chain.inputGainDb)
             .setPreEqAllChannelsTo(eq)
             .setMbcAllChannelsTo(mbc)
-            .setLimiterAllChannelsTo(limiter(chain.limiterThresholdDb))
+            .setLimiterAllChannelsTo(limiter(chain.limiterThresholdDb, chain))
             .build()
     }
 
@@ -651,9 +691,9 @@ class AudioController(private val context: Context) {
 
     /** Both channels share link group 0, so limiting never pulls the stereo image sideways. */
     @RequiresApi(Build.VERSION_CODES.P)
-    private fun limiter(thresholdDb: Float) = DynamicsProcessing.Limiter(
-        true, true, 0, PlatformChain.LIMITER_ATTACK_MS, PlatformChain.LIMITER_RELEASE_MS,
-        PlatformChain.LIMITER_RATIO, thresholdDb, 0f
+    private fun limiter(thresholdDb: Float, chain: PlatformChain) = DynamicsProcessing.Limiter(
+        true, true, 0, chain.limiterAttackMs, chain.limiterReleaseMs,
+        chain.limiterRatio, thresholdDb, 0f
     )
 
     /**

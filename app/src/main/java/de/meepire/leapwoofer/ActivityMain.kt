@@ -44,6 +44,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var micBoostSwitch: MaterialSwitch
     private lateinit var micBoostText: TextView
     private lateinit var logoIcon: android.widget.ImageView
+    private lateinit var expThresholdSwitch: MaterialSwitch
+    private lateinit var expCeilingSwitch: MaterialSwitch
+    private lateinit var expMildSwitch: MaterialSwitch
+    private lateinit var expThresholdText: TextView
+    private lateinit var expCeilingText: TextView
+    private lateinit var expMildText: TextView
     private lateinit var modeStatus: TextView
     private lateinit var boostButton: TextView
     private lateinit var boostSlider: Slider
@@ -181,6 +187,12 @@ class MainActivity : AppCompatActivity() {
         micBoostSwitch = findViewById(R.id.micBoostSwitch)
         micBoostText = findViewById(R.id.micBoostText)
         logoIcon = findViewById(R.id.logoIcon)
+        expThresholdSwitch = findViewById(R.id.expThresholdSwitch)
+        expCeilingSwitch = findViewById(R.id.expCeilingSwitch)
+        expMildSwitch = findViewById(R.id.expMildSwitch)
+        expThresholdText = findViewById(R.id.expThresholdText)
+        expCeilingText = findViewById(R.id.expCeilingText)
+        expMildText = findViewById(R.id.expMildText)
         effectsFailedBanner.visibility = View.GONE
 
         var logoClicks = 0
@@ -246,6 +258,19 @@ class MainActivity : AppCompatActivity() {
             if (!syncing) audioService?.setGamingModeEnabled(isChecked)
         }
 
+        expThresholdSwitch.setOnCheckedChangeListener { _, isChecked ->
+            handleAccentSwitch(expThresholdSwitch, expThresholdText, isChecked)
+            if (!syncing) audioService?.expRaiseThreshold = isChecked
+        }
+        expCeilingSwitch.setOnCheckedChangeListener { _, isChecked ->
+            handleAccentSwitch(expCeilingSwitch, expCeilingText, isChecked)
+            if (!syncing) audioService?.expRaiseCeiling = isChecked
+        }
+        expMildSwitch.setOnCheckedChangeListener { _, isChecked ->
+            handleAccentSwitch(expMildSwitch, expMildText, isChecked)
+            if (!syncing) audioService?.expMildLimiter = isChecked
+        }
+
         micBoostSwitch.setOnCheckedChangeListener { _, isChecked ->
             handleAccentSwitch(micBoostSwitch, micBoostText, isChecked)
             if (syncing) return@setOnCheckedChangeListener
@@ -295,6 +320,13 @@ class MainActivity : AppCompatActivity() {
 
             micBoostSwitch.isChecked = ctrl.micBoostEnabled
             handleAccentSwitch(micBoostSwitch, micBoostText, ctrl.micBoostEnabled)
+
+            expThresholdSwitch.isChecked = ctrl.experimentalRaiseThreshold
+            handleAccentSwitch(expThresholdSwitch, expThresholdText, ctrl.experimentalRaiseThreshold)
+            expCeilingSwitch.isChecked = ctrl.experimentalRaiseCeiling
+            handleAccentSwitch(expCeilingSwitch, expCeilingText, ctrl.experimentalRaiseCeiling)
+            expMildSwitch.isChecked = ctrl.experimentalMildLimiter
+            handleAccentSwitch(expMildSwitch, expMildText, ctrl.experimentalMildLimiter)
         } finally {
             syncing = false
         }
