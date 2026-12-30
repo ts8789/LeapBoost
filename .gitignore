@@ -13,3 +13,4 @@ app/build/
 release.jks
 release.jks.b64
 keystore-credentials.txt
+SIGNATUR-INFO.txt
