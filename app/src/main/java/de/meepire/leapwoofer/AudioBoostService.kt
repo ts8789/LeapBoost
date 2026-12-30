@@ -262,7 +262,7 @@ class AudioBoostService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(boostText)
-            .setSmallIcon(R.drawable.ic_boost)
+            .setSmallIcon(R.drawable.ic_logo_notification)
             .setContentIntent(openIntent)
             .addAction(0, getString(R.string.service_stop), stopIntent)
             .setOngoing(true)
