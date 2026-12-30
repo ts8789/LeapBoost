@@ -4,28 +4,34 @@ plugins {
 }
 
 android {
-    namespace = "com.example.leapboost"
+    namespace = "de.meepire.leapwoofer"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.leapboost"
+        applicationId = "de.meepire.leapwoofer"
         // Android 7.0. The Oreo-only calls (startForegroundService, notification channels)
         // go through ContextCompat or an SDK_INT guard.
         minSdk = 24
         targetSdk = 30
-        versionCode = 5
-        versionName = "2.2"
+        versionCode = 6
+        versionName = "3.0"
 
     }
 
     buildTypes {
         release {
+            signingConfig = null
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
+    }
+    lint {
+        // targetSdk 30 is intentional for the Android 11 target device.
+        abortOnError = false
+        checkReleaseBuilds = false
     }
     testOptions {
         // The hardware maths is pure, but it reads android.* constants — keep stubbed

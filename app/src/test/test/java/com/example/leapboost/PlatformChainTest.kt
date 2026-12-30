@@ -1,8 +1,8 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
-import com.example.leapboost.AudioController.Preset
-import com.example.leapboost.HardwareProfile.CodecTier
-import com.example.leapboost.HardwareProfile.Route
+import de.meepire.leapwoofer.AudioController.Preset
+import de.meepire.leapwoofer.HardwareProfile.CodecTier
+import de.meepire.leapwoofer.HardwareProfile.Route
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

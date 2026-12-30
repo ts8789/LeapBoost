@@ -1,13 +1,16 @@
-# LeapBoost
+# LeapWoofer
 
-Fork von [BoostX](https://github.com/AumGupta/BoostX) (MIT-Lizenz), basierend auf dem Stand des
-Forks [Basio96547/BoostX](https://github.com/Basio96547/BoostX) (UI, Modus-Sounds, Feature-Schalter,
-Geräteprofile, Hardware-Headroom, Systemweit-Aufnahme). Angepasst für Android 11:
+Fork von [BoostX](https://github.com/AumGupta/BoostX) (MIT-Lizenz), basierend auf dem Fork
+[Basio96547/BoostX](https://github.com/Basio96547/BoostX). Angepasst für Android 11:
 
-- UI inklusive wie im Basio-Fork; der Louder-Schalter schaltet 0 ↔ 5f (50 % des Headroom).
-- Die System-Lautstärke wird nicht verändert.
-- „Start on Boot“ (Schalter in der App) startet den Service nach `BOOT_COMPLETED`/`QUICKBOOT_POWERON` und stellt den gespeicherten Schalterstand wieder her.
-- `targetSdk = 30`, `minSdk = 24`, Paket `com.example.leapboost`.
+- UI mit Ready-made Sounds, Feature-Schaltern, Gaming Mode, Start on Boot, Call Boost
+- Louder-Schalter: 0 ↔ 6f (60 % des verbleibenden Headroom)
+- System-Lautstärke wird nicht verändert, kein Volume-Slider
+- Entfernt: Geräteprofile, Akku-Optimierungsdialog, Infosymbol, Hardware-Erkennung,
+  System-wide Processing (Capture), manuelle Headroom-Anzeige
+- Feste, konservative Headroom-Grenzen pro Ausgabetyp statt Hardware-Erkennung
+- Autostart über den „Start on Boot“-Schalter (BOOT_COMPLETED / QUICKBOOT_POWERON)
+- Paket `de.meepire.leapwoofer`, `targetSdk = 30`, `minSdk = 24`
 
-Build: `./gradlew assembleDebug` (JDK 17, Android SDK 35) oder GitHub Actions.
-Debug-APK: `apk/LeapBoost-2.2-debug.apk`.
+Build: `./gradlew assembleRelease` (JDK 17, Android SDK 35). Release ist absichtlich
+**unsigniert** (kein Test-signing). APK: `apk/LeapWoofer-3.0-release-unsigned.apk`.

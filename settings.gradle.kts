@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LeapBoost"
+rootProject.name = "LeapWoofer"
 include(":app")

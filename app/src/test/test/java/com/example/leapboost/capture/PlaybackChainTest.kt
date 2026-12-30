@@ -1,6 +1,6 @@
-package com.example.leapboost.capture
+package de.meepire.leapwoofer.capture
 
-import com.example.leapboost.Voicing
+import de.meepire.leapwoofer.Voicing
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

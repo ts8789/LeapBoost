@@ -1,4 +1,4 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import androidx.core.text.BidiFormatter
 import androidx.core.text.TextDirectionHeuristicsCompat

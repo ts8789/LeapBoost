@@ -1,4 +1,4 @@
-package com.example.leapboost.capture
+package de.meepire.leapwoofer.capture
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

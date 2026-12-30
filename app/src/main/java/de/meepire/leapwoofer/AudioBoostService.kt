@@ -1,4 +1,4 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -15,7 +15,6 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.edit
-import com.example.leapboost.capture.SystemAudioService
 
 class AudioBoostService : Service() {
 
@@ -31,21 +30,13 @@ class AudioBoostService : Service() {
      * activity alive and keep drawing into it.
      */
     interface Listener {
-        /** Boost, preset or enhancement changed without the UI asking: a device profile, the tile. */
+        /** Boost, preset or enhancement changed without the UI asking: the tile. */
         fun onSettingsChanged() {}
-
-        /** The output device changed; read [currentOutput] and [hasProfileForCurrentOutput]. */
-        fun onOutputChanged() {}
 
         /** The effects engine failed or recovered; read `audioController.effectsFailed`. */
         fun onEffectsAvailabilityChanged() {}
 
-        /** The gain budget moved — route change or thermal throttling. */
-        fun onHeadroomChanged() {}
     }
-
-    /** The output the engine is currently voicing for. */
-    data class Output(val profileKey: String, val name: String, val isBluetooth: Boolean)
 
     private val binder = LocalBinder()
     lateinit var audioController: AudioController
@@ -56,16 +47,7 @@ class AudioBoostService : Service() {
     var boostLevel: Float = 0f
         private set
 
-    var currentOutput: Output? = null
-        private set
-
-    private val profiles by lazy { DeviceProfileManager(this) }
-
-    /**
-     * False until this instance has restored the saved settings. Device profiles wait for it:
-     * the engine finds the output while it is being constructed, and a profile applied then
-     * would be overwritten by the restore a moment later.
-     */
+    /** False until this instance has restored the saved settings. */
     private var restored = false
 
     companion object {
@@ -74,25 +56,8 @@ class AudioBoostService : Service() {
         const val CHANNEL_ID = "boostx_service"
         const val NOTIFICATION_ID = 1
         const val EXTRA_BOOST = "boost_level"
-        const val ACTION_STOP = "com.example.leapboost.STOP"
+        const val ACTION_STOP = "de.meepire.leapwoofer.STOP"
 
-        /**
-         * Sent by the system-wide capture service. Capture mode takes over the whole signal
-         * path, so the platform effects have to stand down completely for the duration — see
-         * `AudioController.setCaptureModeActive`.
-         */
-        const val ACTION_CAPTURE_ACTIVE = "com.example.leapboost.CAPTURE_ACTIVE"
-        const val ACTION_CAPTURE_IDLE = "com.example.leapboost.CAPTURE_IDLE"
-
-        /**
-         * True once the playback chain is up and holding effects.
-         *
-         * The capture service checks this before sending a handover intent: `startService` on a
-         * service that is not running *creates* it, and this one attaches the whole global
-         * effect chain in `onCreate`. Spinning that up as a side effect of capture starting or
-         * stopping — and leaving it as a killable background service, because the handover
-         * branch returns before `startForeground` — would be a real bug rather than a tidy one.
-         */
         @Volatile
         var isActive: Boolean = false
             private set
@@ -109,18 +74,9 @@ class AudioBoostService : Service() {
     override fun onCreate() {
         super.onCreate()
         audioController = AudioController(this).apply {
-            onDeviceChanged = { key, name, isBt -> onOutputChanged(Output(key, name, isBt)) }
-            onDeviceRemoved = {
-                currentOutput = null
-                listener?.onOutputChanged()
-            }
             onEffectsFailed = { listener?.onEffectsAvailabilityChanged() }
             onEffectsRecovered = { listener?.onEffectsAvailabilityChanged() }
-            onHeadroomChanged = { listener?.onHeadroomChanged() }
         }
-        // The engine detected the output during construction, before the callbacks above were
-        // attached. Ask again so currentOutput is known from the start.
-        audioController.emitCurrentDevice()
         createNotificationChannel()
     }
 
@@ -131,31 +87,12 @@ class AudioBoostService : Service() {
             return START_NOT_STICKY
         }
 
-        // Gain-control handover. These arrive while the service is already up and foreground,
-        // and must not re-run start-up.
-        val handover = intent?.action
-        if (handover == ACTION_CAPTURE_ACTIVE || handover == ACTION_CAPTURE_IDLE) {
-            if (!isActive) {
-                // Raced with our own shutdown, or delivered to a fresh instance. There is no
-                // chain to suspend, so leave without becoming a background service.
-                stopSelf(startId)
-                return START_NOT_STICKY
-            }
-            audioController.setCaptureModeActive(handover == ACTION_CAPTURE_ACTIVE)
-            return START_STICKY
-        }
-
         if (!startForegroundCompat()) {
             // The system refused the foreground start — a sticky restart it no longer allows from
             // the background, say. Leave quietly rather than crash the process.
             stopSelf(startId)
             return START_NOT_STICKY
         }
-
-        // Re-synced on every start, not only through the handover intents: an instance created
-        // while capture was already running never received ACTION_CAPTURE_ACTIVE, and would
-        // otherwise switch the platform chain back on underneath the software one.
-        audioController.setCaptureModeActive(captureRunning())
 
         if (!restored) {
             restoreSavedSettings(intent)
@@ -196,9 +133,7 @@ class AudioBoostService : Service() {
         boostLevel = audioController.boostLevel
 
         restored = true
-        // The device that is connected right now may have its own tuning.
-        applyProfileForCurrentOutput()
-        // A boost asked for on this very start — the quick tile — outranks the profile's.
+        // A boost asked for on this very start — the quick tile — outranks the saved one.
         if (intent?.hasExtra(EXTRA_BOOST) == true && audioController.boostLevel != requestedBoost) {
             audioController.applyBoost(requestedBoost)
             boostLevel = audioController.boostLevel
@@ -233,10 +168,9 @@ class AudioBoostService : Service() {
         savePrefs()
     }
 
-    /** Hold to compare. Reaches both engines, because either one may be the one playing. */
+    /** Hold to compare: mutes the effects without touching any saved parameter. */
     fun setBypassed(enabled: Boolean) {
         audioController.setBypassed(enabled)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) SystemAudioService.bypassed = enabled
     }
 
     fun setCallBoostEnabled(enabled: Boolean) {
@@ -249,60 +183,11 @@ class AudioBoostService : Service() {
         prefs().edit { putBoolean(KEY_GAMING_MODE, enabled) }
     }
 
-    // ── Device profiles ───────────────────────────────────────────────────────
-    //
-    // Owned here rather than by the activity, so a profile loads when the device connects —
-    // with the app closed, at boot, whenever — instead of only once someone opens the UI.
-
-    private fun onOutputChanged(output: Output) {
-        currentOutput = output
-        if (restored) applyProfileForCurrentOutput()
-        listener?.onOutputChanged()
-    }
-
-    fun hasProfileForCurrentOutput(): Boolean =
-        currentOutput?.let { profiles.has(it.profileKey) } == true
-
-    /** Saves the current voicing for the connected device. False when there is no device. */
-    fun saveProfileForCurrentOutput(): Boolean {
-        val output = currentOutput ?: return false
-        profiles.save(
-            output.profileKey,
-            DeviceProfileManager.Profile(
-                boostLevel = audioController.boostLevel,
-                preset = audioController.preset,
-                enhance = audioController.enhanceEnabled,
-                features = audioController.features
-            )
-        )
-        return true
-    }
-
-    private fun applyProfileForCurrentOutput() {
-        val output = currentOutput ?: return
-        val profile = profiles.load(output.profileKey) ?: return
-
-        audioController.setEnhanceEnabled(profile.enhance)
-        audioController.applyPreset(profile.preset)
-        audioController.setFeatures(profile.features)
-        audioController.applyBoost(profile.boostLevel)
-        boostLevel = audioController.boostLevel
-
-        // Persisted like any other change, so the tile, a restart and the capture chain all see
-        // the voicing that is actually playing.
-        savePrefs()
-        updateNotification()
-        listener?.onSettingsChanged()
-    }
-
     // ── Plumbing ──────────────────────────────────────────────────────────────
-
-    private fun captureRunning(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && SystemAudioService.isRunning
 
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)
 
-    /** The sound as the engine now plays it — the activity, the tile and the capture read it here. */
+    /** The sound as the engine now plays it — the activity and the tile read it here. */
     private fun savePrefs() {
         prefs().edit {
             putFloat(KEY_BOOST, boostLevel)

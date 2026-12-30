@@ -24,11 +24,11 @@ jobs:
       - name: Unit-Tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
-      - name: Debug-APK bauen
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Release-APK bauen (unsigniert)
+        run: ./gradlew assembleRelease --stacktrace
 
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: LeapBoost-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: LeapWoofer-release-unsigned-apk
+          path: app/build/outputs/apk/release/app-release-unsigned.apk

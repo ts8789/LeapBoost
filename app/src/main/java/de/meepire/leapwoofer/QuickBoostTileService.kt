@@ -1,4 +1,4 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import android.content.Intent
 import android.os.Build

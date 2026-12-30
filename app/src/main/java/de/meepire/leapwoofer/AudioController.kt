@@ -1,4 +1,4 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import android.content.Context
 import android.media.AudioDeviceCallback
@@ -27,7 +27,7 @@ class AudioController(private val context: Context) {
          * limiter for most of its gain, and flattening a song that far costs more than the
          * extra loudness is worth.
          */
-        const val BOOST_ON = 5f
+        const val BOOST_ON = 6f
 
         /**
          * Boost used to be a slider. Every reader of a stored boost goes through this, so any
@@ -105,7 +105,7 @@ class AudioController(private val context: Context) {
     private val audioManager: AudioManager =
         context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
-    /** Everything we know about the silicon and the transducer currently being driven. */
+    /** Route/volume helper — hardware detection was removed. */
     val hardware = HardwareProfile(context)
 
     private var loudnessEnhancer: LoudnessEnhancer? = null
@@ -189,27 +189,12 @@ class AudioController(private val context: Context) {
     var gamingModeEnabled: Boolean = false
         private set
 
-    /** What the current link appears to be carrying. Drives the top-band scaling. */
-    var codecTier: HardwareProfile.CodecTier = HardwareProfile.CodecTier.UNKNOWN
-        private set
-
     /** True while the A/B "hold to compare" control is pressed — mutes every effect without touching state. */
     var bypassed: Boolean = false
         private set
 
-    /** True while system-wide capture owns the signal path — see [setCaptureModeActive]. */
-    var captureModeActive: Boolean = false
-        private set
-
-    /**
-     * Every effect stage is gated on this rather than on [bypassed] alone.
-     *
-     * Two unrelated things want the platform chain silent — the compare button and capture mode
-     * — and they can overlap. Gating on either one individually meant releasing the compare
-     * button switched the whole chain back on underneath a capture session that was already
-     * processing the same audio in software.
-     */
-    private val effectsSuppressed: Boolean get() = bypassed || captureModeActive
+    /** Effects are silent while the "hold to compare" button is pressed. */
+    private val effectsSuppressed: Boolean get() = bypassed
 
     /** True once automatic retries are exhausted and the effects engine never attached. */
     var effectsFailed: Boolean = false
@@ -224,13 +209,10 @@ class AudioController(private val context: Context) {
     /** How far the media volume is below its maximum on this output, in dB. */
     private var attenuationDb = 0f
 
-    // ── Hardware facts, surfaced for the UI ───────────────────────────────────
+    // ── Engine capability ─────────────────────────────────────────────────────
 
-    val supportsAdvancedEngine: Boolean get() = hardware.hasAdvancedEngine
-    val isSamsungDevice: Boolean get() = hardware.isSamsung
-    val isSnapdragon: Boolean get() = hardware.isQualcomm
-    val supportsSnapdragonSound: Boolean get() = hardware.supportsSnapdragonSound
-    val isDolbyPresent: Boolean get() = hardware.isDolbyPresent
+    /** The platform DynamicsProcessing engine exists from API 28. */
+    val supportsAdvancedEngine: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 
     /**
      * True only when a limiter sits at the end of the chain. Without it every dB of make-up
@@ -239,33 +221,22 @@ class AudioController(private val context: Context) {
     private val limiterAvailable: Boolean
         get() = supportsAdvancedEngine && dynamicsProcessing != null
 
-    /** Make-up gain available on the current route, in dB, after thermal and Dolby derating. */
+    /** Fixed make-up gain budget for the current route, in dB. */
     val gainCeilingDb: Float
         get() = HardwareProfile.gainCeilingDb(
             route = route,
-            tier = hardware.tier,
-            dolbyPresent = hardware.isDolbyPresent,
-            limiterAvailable = limiterAvailable,
-            thermalScale = hardware.thermalScale
+            limiterAvailable = limiterAvailable
         )
 
     /** Clean gain the boost is currently asking for, in dB. */
     val boostGainDb: Float
         get() = boostLevel / MAX_BOOST_PERCENT * gainCeilingDb
 
-    /** True while the SoC is throttling hard enough that we have pulled the ceiling down. */
-    val isThermallyLimited: Boolean get() = hardware.thermalScale < 1f
+    val isThermallyLimited: Boolean get() = false
 
-    // Engine events. Owned by AudioBoostService, which applies device profiles itself and
-    // forwards the rest to whichever UI is bound — never set from an activity, so the
-    // service-lifetime engine cannot end up holding a dead one.
-    var onDeviceChanged: ((key: String, deviceName: String, isBluetooth: Boolean) -> Unit)? = null
-    var onDeviceRemoved: (() -> Unit)? = null
+    // Engine events, forwarded by AudioBoostService to whichever UI is bound.
     var onEffectsFailed: (() -> Unit)? = null
     var onEffectsRecovered: (() -> Unit)? = null
-
-    /** Fires when the headroom budget moves — route change or thermal throttling. */
-    var onHeadroomChanged: (() -> Unit)? = null
 
     init {
         audioSessionID = audioManager.generateAudioSessionId()
@@ -274,13 +245,7 @@ class AudioController(private val context: Context) {
         // chain voiced for it, so only build blind when there was nothing to detect.
         if (refreshRoute() != RouteChange.CHANGED) setupEffects()
         audioManager.registerAudioDeviceCallback(deviceCallback, handler)
-        // Throttling silently shrinks what the amplifier can do; follow it rather than
-        // keep pushing a ceiling the hardware has already taken away.
-        hardware.startThermalMonitoring {
-            applyAll()
-            onHeadroomChanged?.invoke()
-        }
-        // Both the low-volume tone and the compressor thresholds depend on the volume.
+        // The low-volume tone and the compressor thresholds depend on the volume.
         hardware.startVolumeMonitoring { applyAll() }
         // Call-state polling only starts once Call Boost is actually enabled — see setCallBoostEnabled.
     }
@@ -299,13 +264,8 @@ class AudioController(private val context: Context) {
     private fun setupEffects() {
         releaseEffects()
 
-        if (isSamsungDevice && supportsAdvancedEngine) {
-            setupDynamicsProcessing()
-            setupLoudnessEnhancer()
-        } else {
-            setupLoudnessEnhancer()
-            if (supportsAdvancedEngine) setupDynamicsProcessing() else setupEqualizer()
-        }
+        setupLoudnessEnhancer()
+        if (supportsAdvancedEngine) setupDynamicsProcessing() else setupEqualizer()
 
         // Virtualizer is the only stereo-depth effect available without root and
         // it exists all the way back to API 9 — keep it on both paths.
@@ -426,7 +386,7 @@ class AudioController(private val context: Context) {
     // ──────────────────────────────────────────────────────────────────────────
 
     fun applyBoost(level: Float) {
-        // Every caller (UI, service restore, boot, quick tile, device profile) is covered here,
+        // Every caller (UI, service restore, boot, quick tile) is covered here,
         // whether or not it happened to pass a legacy-scale value straight through.
         boostLevel = migrateBoost(level).coerceIn(0f, MAX_BOOST_PERCENT)
         applyAll()
@@ -484,23 +444,6 @@ class AudioController(private val context: Context) {
         }
     }
 
-    /**
-     * Stands the entire platform effect chain down while system-wide capture is running.
-     *
-     * In capture mode the audio is processed in software by
-     * [com.example.leapboost.capture.PlaybackChain] *before* it reaches the output, so leaving
-     * these effects attached would voice and limit everything a second time. The chain also
-     * mutes other apps' sessions with `DynamicsProcessing`, and an app cannot sensibly use that
-     * API as a weapon against other sessions and as its own tone stage at the same time.
-     *
-     * Suspends rather than clears, so every saved parameter comes back untouched on stop.
-     */
-    fun setCaptureModeActive(active: Boolean) {
-        if (captureModeActive == active) return
-        captureModeActive = active
-        applyAll()
-    }
-
     /** Press-and-hold "A/B compare" — mutes every effect without disturbing any saved parameter. */
     fun setBypassed(enabled: Boolean) {
         if (bypassed == enabled) return
@@ -534,7 +477,7 @@ class AudioController(private val context: Context) {
     /** The mode's tone — shared with the software chain, see [Voicing.tone]. */
     private fun tone(): List<Voicing.Filter> {
         attenuationDb = lastActiveDevice?.let { hardware.mediaAttenuationDb(it.type) } ?: 0f
-        return Voicing.tone(enhanceEnabled, preset, features, route, codecTier, attenuationDb)
+        return Voicing.tone(enhanceEnabled, preset, features, route, attenuationDb)
     }
 
     private fun platformChain(): PlatformChain = PlatformChain.of(
@@ -688,7 +631,7 @@ class AudioController(private val context: Context) {
         try {
             val depth = Voicing.stereoDepth(
                 enhanceEnabled, gamingModeEnabled, preset, features, route,
-                hardware.isSpatializerActive
+                spatializerActive = false
             )
             val strength = (depth * 1000).roundToInt().coerceIn(0, 1000)
             if (strength == 0) {
@@ -735,7 +678,6 @@ class AudioController(private val context: Context) {
             lastActiveDevice = null
             if (lastDeviceId == null) return RouteChange.NONE
             lastDeviceId = null
-            onDeviceRemoved?.invoke()
             return RouteChange.LOST
         }
 
@@ -747,155 +689,33 @@ class AudioController(private val context: Context) {
         // entire gain budget and the codec decides the top-band trim, so both have to land
         // before applyAll().
         route = HardwareProfile.routeForDeviceType(activeDevice.type)
-        codecTier = hardware.codecTier(activeDevice)
 
         // No playback kick here. A route change is exactly when the platform pauses players
         // (headphones unplugged → "becoming noisy"), and a PLAY key sent now would resume them
         // out of the new output. See kickPlaybackIfNeeded().
         setupEffects()
         applyAll()
-        onHeadroomChanged?.invoke()
-        emitCurrentDevice()
 
         return RouteChange.CHANGED
     }
 
-    fun getOutputDeviceInfo(): String? = when (refreshRoute()) {
-        RouteChange.LOST -> context.getString(R.string.no_device_detected)
-        RouteChange.CHANGED -> lastActiveDevice?.let { buildDeviceInfoString(it) }
-        RouteChange.NONE -> null
-    }
-
-    /**
-     * Re-announces the current output. The service detects the route at construction, long
-     * before any UI binds — without this the activity would sit waiting for a change that
-     * already happened, and never show the profile bar for headphones already connected.
-     */
-    fun emitCurrentDevice() {
-        val device = lastActiveDevice ?: return
-        val profileKey = DeviceProfileManager(context)
-            .profileKey(device.type, device.productName)
-        onDeviceChanged?.invoke(profileKey, device.productName.toString(), Voicing.isBluetoothRoute(route))
-    }
-
     /** Description of the output in use right now, without waiting for it to change. */
-    fun describeCurrentDevice(): String? = lastActiveDevice?.let { buildDeviceInfoString(it) }
-
-    private fun buildDeviceInfoString(dev: AudioDeviceInfo): String {
-        val codecHint = getCodecHint()
-        val linkHint = hardware.linkCapability(dev)
-        val samsungHint = if (isSamsungDevice) " [One UI]" else ""
-        val latency = hardware.outputBurstLatencyMs
-
-        val rows = mutableListOf<Pair<String, String>>()
-        rows += context.getString(R.string.device_name_label) to
-            ltr("${dev.productName ?: "—"}$samsungHint")
-        rows += context.getString(R.string.device_type_label) to
-            "${getDeviceType(dev.type)} ${ltr("(${dev.type})")}"
-        rows += context.getString(R.string.device_id_label) to ltr(dev.id.toString())
-        rows += context.getString(R.string.channels_label) to
-            ltr(dev.channelCounts.joinToString().ifEmpty { "—" })
-        rows += context.getString(R.string.encodings_label) to
-            getEncodingNames(dev.encodings).ifEmpty { "—" }
-        rows += context.getString(R.string.sample_rates_label) to
-            ltr(dev.sampleRates.joinToString().let { if (it.isEmpty()) "—" else "$it Hz" })
-        if (codecHint.isNotEmpty()) {
-            rows += context.getString(R.string.codec_label) to ltr(codecHint)
+    fun describeCurrentDevice(): String? = lastActiveDevice?.let { dev ->
+        val name = dev.productName?.toString() ?: "—"
+        val type = when (dev.type) {
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> context.getString(R.string.device_bluetooth)
+            AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER, AudioDeviceInfo.TYPE_BLE_BROADCAST -> context.getString(R.string.device_ble_audio)
+            AudioDeviceInfo.TYPE_HEARING_AID -> context.getString(R.string.device_hearing_aid)
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET -> context.getString(R.string.device_wired_headphones)
+            AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_ACCESSORY -> context.getString(R.string.device_usb_audio)
+            AudioDeviceInfo.TYPE_HDMI, AudioDeviceInfo.TYPE_HDMI_ARC, AudioDeviceInfo.TYPE_HDMI_EARC -> context.getString(R.string.device_hdmi)
+            AudioDeviceInfo.TYPE_LINE_ANALOG, AudioDeviceInfo.TYPE_LINE_DIGITAL, AudioDeviceInfo.TYPE_AUX_LINE, AudioDeviceInfo.TYPE_DOCK -> context.getString(R.string.device_line_out)
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE -> context.getString(R.string.device_speaker)
+            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> context.getString(R.string.device_earpiece)
+            else -> context.getString(R.string.device_unknown)
         }
-        if (linkHint.isNotEmpty()) {
-            rows += context.getString(R.string.link_label) to ltr(linkHint)
-        }
-        if (latency > 0f) {
-            rows += context.getString(R.string.latency_label) to
-                context.getString(R.string.latency_local_format, Format.ms(latency))
-        }
-        rows += context.getString(R.string.headroom_label) to headroomSummary()
-
-        // One row per line, label then value — no column padding. Arabic has no monospace
-        // face, so the glyphs are proportional however the font is declared and any attempt
-        // to align columns by counting characters just produces a ragged edge.
-        return rows.joinToString("\n") { (label, value) -> "$label $value" }
-    }
-
-    private fun getEncodingNames(formats: IntArray): String = formats.joinToString {
-        ENCODING_NAMES[it]?.let(::ltr) ?: context.getString(R.string.format_unknown)
-    }
-
-    /** Why the ceiling is the number it is — limiter present, thermally cut, or uncapped path. */
-    fun headroomQualifier(): String = when {
-        !limiterAvailable -> context.getString(R.string.headroom_unlimited_path)
-        isThermallyLimited -> context.getString(R.string.headroom_thermal)
-        else -> context.getString(R.string.headroom_limited)
-    }
-
-    /** "+12.0 dB · peak-limited" — what the current route actually allows, and why. */
-    fun headroomSummary(): String =
-        context.getString(R.string.headroom_format, Format.db(gainCeilingDb), headroomQualifier())
-
-    /** See [Format] for why every number and every Latin run goes through it. */
-    private fun ltr(value: String): String = Format.ltr(value)
-
-    private fun getCodecHint(): String = when (codecTier) {
-        HardwareProfile.CodecTier.LDAC_HIRES -> context.getString(R.string.codec_ldac_hires)
-        HardwareProfile.CodecTier.LDAC -> context.getString(R.string.codec_ldac)
-        HardwareProfile.CodecTier.APTX_ADAPTIVE -> context.getString(R.string.codec_aptx_adaptive)
-        HardwareProfile.CodecTier.LE_LC3 -> context.getString(R.string.codec_le_lc3)
-        HardwareProfile.CodecTier.HIRES_PCM -> context.getString(R.string.codec_hires_pcm)
-        HardwareProfile.CodecTier.A2DP_STANDARD -> context.getString(R.string.codec_a2dp_standard)
-        HardwareProfile.CodecTier.UNKNOWN -> ""
-    }
-
-    fun getDeviceSummary(): String {
-        val parts = hardware.summaryParts().toMutableList()
-        parts.add(context.getString(
-            R.string.engine_label,
-            ltr(if (limiterAvailable) "DynamicsProcessing" else "Equalizer")
-        ))
-        // Headroom deliberately omitted — the device table below already has its own row
-        // for it, and repeating it in the banner just made the card say it twice.
-        // Auto-detect each part's own direction — the list mixes Latin chip names with
-        // labels that are Arabic in the Arabic translation, and isolating every one keeps them in the order written.
-        return parts.joinToString(" · ") { Format.auto(it) }
-    }
-
-    private fun getDeviceType(type: Int): String = when (type) {
-        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> context.getString(R.string.device_bluetooth)
-        AudioDeviceInfo.TYPE_BLE_HEADSET,
-        AudioDeviceInfo.TYPE_BLE_SPEAKER,
-        AudioDeviceInfo.TYPE_BLE_BROADCAST -> context.getString(R.string.device_ble_audio)
-        AudioDeviceInfo.TYPE_HEARING_AID -> context.getString(R.string.device_hearing_aid)
-        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-        AudioDeviceInfo.TYPE_WIRED_HEADSET -> context.getString(R.string.device_wired_headphones)
-        AudioDeviceInfo.TYPE_USB_DEVICE,
-        AudioDeviceInfo.TYPE_USB_HEADSET,
-        AudioDeviceInfo.TYPE_USB_ACCESSORY -> context.getString(R.string.device_usb_audio)
-        AudioDeviceInfo.TYPE_HDMI,
-        AudioDeviceInfo.TYPE_HDMI_ARC,
-        AudioDeviceInfo.TYPE_HDMI_EARC -> context.getString(R.string.device_hdmi)
-        AudioDeviceInfo.TYPE_LINE_ANALOG,
-        AudioDeviceInfo.TYPE_LINE_DIGITAL,
-        AudioDeviceInfo.TYPE_AUX_LINE,
-        AudioDeviceInfo.TYPE_DOCK -> context.getString(R.string.device_line_out)
-        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
-        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE -> context.getString(R.string.device_speaker)
-        AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> context.getString(R.string.device_earpiece)
-        else -> context.getString(R.string.device_unknown)
-    }
-
-    /**
-     * The single most useful thing to tell the user about the current state, or null when
-     * nothing needs saying. Ordered by how much it is costing them right now.
-     */
-    fun advisoryNote(): String? = when {
-        isThermallyLimited -> context.getString(R.string.hardware_thermal_warning)
-        gamingModeEnabled -> context.getString(R.string.gaming_mode_active)
-        codecTier == HardwareProfile.CodecTier.A2DP_STANDARD ->
-            context.getString(R.string.codec_standard_note)
-        hardware.hasMultipleBluetoothOutputs() ->
-            context.getString(R.string.hardware_multipoint_note)
-        hardware.isSpatializerActive -> context.getString(R.string.hardware_spatializer_note)
-        else -> null
+        context.getString(R.string.device_name_label) + " " + Format.ltr(name) + "\n" +
+            context.getString(R.string.device_type_label) + " " + type
     }
 
     fun release() {
@@ -903,7 +723,6 @@ class AudioController(private val context: Context) {
         try {
             audioManager.unregisterAudioDeviceCallback(deviceCallback)
         } catch (_: Exception) {}
-        hardware.stopThermalMonitoring()
         hardware.stopVolumeMonitoring()
         releaseEffects()
     }

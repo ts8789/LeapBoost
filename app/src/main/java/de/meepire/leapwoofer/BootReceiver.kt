@@ -1,4 +1,4 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import android.content.BroadcastReceiver
 import android.content.Context

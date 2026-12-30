@@ -1,8 +1,7 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
-import com.example.leapboost.AudioController.Preset
-import com.example.leapboost.HardwareProfile.CodecTier
-import com.example.leapboost.HardwareProfile.Route
+import de.meepire.leapwoofer.AudioController.Preset
+import de.meepire.leapwoofer.HardwareProfile.Route
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -20,11 +19,10 @@ class VoicingTest {
         preset: Preset = Preset.BALANCED,
         features: Set<Feature> = Feature.ALL,
         route: Route = Route.WIRED,
-        codec: CodecTier = CodecTier.UNKNOWN,
         attenuationDb: Float = 0f,
         enhance: Boolean = true,
         at: FloatArray = hz
-    ) = Voicing.responseDb(Voicing.tone(enhance, preset, features, route, codec, attenuationDb), at)
+    ) = Voicing.responseDb(Voicing.tone(enhance, preset, features, route, attenuationDb), at)
 
     @Test
     fun `enhancement off leaves every frequency alone at any volume`() {
@@ -39,7 +37,7 @@ class VoicingTest {
     @Test
     fun `every voicing has the same number of filters`() {
         for (preset in Preset.entries) for (route in Route.entries) for (on in listOf(true, false)) {
-            val tone = Voicing.tone(on, preset, Feature.ALL, route, CodecTier.UNKNOWN, 10f)
+            val tone = Voicing.tone(on, preset, Feature.ALL, route, 10f)
             assertEquals(Voicing.TONE_FILTERS, tone.size)
         }
     }
@@ -103,14 +101,6 @@ class VoicingTest {
         assertTrue("31 Hz: ${onSpeaker[0]}", onSpeaker[0] < -15f)
         assertTrue("160 Hz should carry the bass instead", onSpeaker[3] > onWired[3] + 1f)
         for (i in 6 until hz.size) assertEquals("${hz[i]} Hz", onWired[i], onSpeaker[i], 0.1f)
-    }
-
-    @Test
-    fun `a lossy link pulls back only the air`() {
-        val clean = response(Preset.ULTRA)
-        val lossy = response(Preset.ULTRA, codec = CodecTier.A2DP_STANDARD)
-        for (i in 0..7) assertEquals("${hz[i]} Hz", clean[i], lossy[i], 0.1f)
-        assertTrue(lossy[9] < clean[9] - 0.2f)
     }
 
     @Test

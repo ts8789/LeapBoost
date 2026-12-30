@@ -1,57 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <string name="output_device_unknown">Outputapparaat: onbekend</string>
-    <string name="volume_label">Volume</string>
-    <string name="volume_slider_desc">Schuifregelaar voor volumeniveau</string>
     <string name="boost_label">Harder</string>
     <string name="start_on_boot_label">Automatisch opstarten</string>
 
     <!-- Sound enhancement -->
-    <string name="enhance_hint_dolby">Dolby Atmos is actief en past de klank opnieuw aan ná LeapBoost. Zet het uit via Instellingen › Geluiden › Geluidskwaliteit en effecten voor een schoon resultaat.</string>
+    <string name="enhance_hint_dolby">Dolby Atmos is actief en past de klank opnieuw aan ná LeapWoofer. Zet het uit via Instellingen › Geluiden › Geluidskwaliteit en effecten voor een schoon resultaat.</string>
     <string name="enhance_hint_legacy">Dit apparaat is ouder dan de multiband-engine, dus de modi werken via de klassieke equalizer met een grovere curve.</string>
 
     <!-- System-wide processing -->
-    <string name="capture_title">Systeembrede verwerking</string>
-    <string name="capture_hint">Verwerkt het geluid van elke app — YouTube, games, elke speler. Elke app wordt bij de bron gedempt en in plaats daarvan wordt een bewerkte kopie afgespeeld, zodat je nooit beide hoort.</string>
-    <string name="capture_label">Systeembrede verwerking inschakelen</string>
-    <string name="capture_warning">Voegt vertraging toe: het geluid loopt iets achter op het beeld. Bij muziek nauwelijks merkbaar, bij video kan het storen; de vertraging wordt automatisch zo laag ingesteld als je apparaat aankan. Equalizer, compressie, verbreding, boost en begrenzer verhuizen naar software en volgen je aanpassingen direct; de systeemeffecten stoppen automatisch.</string>
-    <string name="capture_notification">Systeembrede verwerking is actief</string>
 
     <!-- One-time setup -->
-    <string name="capture_setup_title">Eenmalige installatie vereist</string>
-    <string name="capture_setup_hint">Android geeft deze machtigingen niet rechtstreeks aan apps. Voer de volgende opdrachten uit via ADB vanaf een computer, of via Shizuku op het apparaat zelf. Ze blijven na een herstart van kracht.</string>
-    <string name="capture_copy_commands">Opdrachten kopiëren</string>
-    <string name="capture_copied">Opdrachten gekopieerd</string>
-    <string name="capture_setup_done">Installatie voltooid ✓</string>
-    <string name="capture_needs_setup">De installatie is niet voltooid — voer eerst de onderstaande opdrachten uit.</string>
-    <string name="capture_needs_record_permission">De opnametoestemming is nodig om het geluid van apps vast te leggen — de microfoon wordt niet geopend.</string>
-    <string name="capture_no_projection">Geen toestemming gekregen om audio vast te leggen.</string>
-    <string name="capture_failed">Kon het opnamepad niet openen.</string>
 
     <!-- %1$s = delay of the processed copy in ms, %2$s = names of the processed apps -->
-    <string name="capture_running_apps">Actief · vertraging ~%1$s ms · verwerkt: %2$s</string>
 
     <!-- %1$s = delay of the processed copy in ms -->
-    <string name="capture_running_idle">Actief · vertraging ~%1$s ms · geen app speelt nu geluid af</string>
 
     <!-- %s = names of apps playing unprocessed -->
-    <string name="capture_unprocessed">Niet verwerkt: %s</string>
 
     <!-- Placed between app names in the two lines above -->
     <string name="list_separator">", "</string>
-    <string name="capture_blocked_note">Apps die het vastleggen van hun geluid blokkeren, en games die het snelle audiopad gebruiken, blijven onverwerkt en worden niet gedempt — ze vallen dus niet stil en klinken niet dubbel. Als de blokkade niet vooraf wordt herkend, wordt alleen die app binnen twee seconden weer hoorbaar en gaat de verwerking voor de andere door.</string>
-    <string name="capture_control_lost">Een andere app bestuurt dezelfde audio-effecten (een equalizer of audio-app) — de systeembrede verwerking is gestopt zodat je het geluid niet dubbel hoort.</string>
-    <string name="capture_projection_ended">Het systeem heeft de opnametoestemming gestopt — via de statusbalk, of omdat een andere app schermopname of casten is gestart.</string>
-    <string name="capture_audio_lost">Het audiopad is verbroken en kon niet opnieuw worden geopend — schakel de systeembrede verwerking opnieuw in.</string>
-    <string name="capture_scan_failed">Het uitlezen van de audiosessies is meerdere keren achter elkaar mislukt — de verwerking is gestopt zodat geen app gedempt blijft.</string>
-    <string name="capture_stopped_title">Systeembrede verwerking gestopt</string>
-    <string name="capture_channel_name">Systeembrede verwerking</string>
-    <string name="capture_channel_desc">Houdt de audioverwerking voor alle apps actief</string>
 
     <!-- Call boost -->
     <string name="call_boost_label">Gesprek versterken</string>
-    <string name="call_boost_hint">Zet het gespreksvolume automatisch op maximaal zodra een gesprek begint (bellen of via internet). LeapBoost kan niet op elk apparaat de klank van gesprekken aanpassen — dit regelt alleen het volume.</string>
+    <string name="call_boost_hint">Zet het gespreksvolume automatisch op maximaal zodra een gesprek begint (bellen of via internet). LeapWoofer kan niet op elk apparaat de klank van gesprekken aanpassen — dit regelt alleen het volume.</string>
 
     <!-- Gaming mode -->
     <string name="gaming_mode_label">Gamemodus</string>
@@ -64,7 +35,7 @@
 
     <!-- Effects failure banner -->
     <string name="effects_failed_title">Audio-effecten niet beschikbaar</string>
-    <string name="effects_failed_message">LeapBoost kon geen verbinding maken met de systeem-audio-engine. Dit kan vlak na het opstarten gebeuren — probeer het opnieuw.</string>
+    <string name="effects_failed_message">LeapWoofer kon geen verbinding maken met de systeem-audio-engine. Dit kan vlak na het opstarten gebeuren — probeer het opnieuw.</string>
     <string name="retry_button">Opnieuw proberen</string>
 
     <string name="preset_balanced">Beste voor muziek</string>
@@ -73,29 +44,7 @@
     <string name="preset_movie">Film</string>
     <string name="preset_night">Nacht</string>
     <string name="preset_ultra">Signature</string>
-
-    <string name="app_info_title">App-info</string>
-    <string name="version_label">Versie:</string>
     <string name="device_label">Apparaat:</string>
-    <string name="api_level_label">API-niveau:</string>
-    <string name="developer_label">Ontwikkelaar:</string>
-    <string name="source_label">Bron:</string>
-    <string name="session_id_label">Sessie-ID:</string>
-    <string name="package_label">Pakket:</string>
-    <string name="warning_text">Waarschuwing: overmatige boost kan audio vervormen of luidsprekers beschadigen.</string>
-
-    <string name="no_device_detected">Geen actief outputapparaat gedetecteerd</string>
-    <string name="device_name_label">Apparaatnaam:</string>
-    <string name="device_type_label">Apparaattype:</string>
-    <string name="device_id_label">Apparaat-ID:</string>
-    <string name="channels_label">Kanalen:</string>
-    <string name="encodings_label">Coderingen:</string>
-    <string name="sample_rates_label">Samplefrequenties:</string>
-    <string name="codec_label">Codec:</string>
-    <string name="link_label">Verbinding:</string>
-    <string name="headroom_label">Marge:</string>
-    <string name="latency_label">Vertraging:</string>
-    <string name="format_unknown">Onbekend formaat</string>
 
     <string name="device_bluetooth">Bluetooth</string>
     <string name="device_ble_audio">LE Audio</string>
@@ -108,19 +57,12 @@
     <string name="device_earpiece">Oorluidspreker</string>
     <string name="device_unknown">Onbekend apparaat</string>
 
-    <string name="codec_standard_note">Deze verbinding gebruikt een standaardcodec (AAC of SBC), dus heeft LeapBoost de versterking van de hoogste tonen teruggeschroefd om compressieartefacten niet te versterken. Schakel LDAC in bij Ontwikkelaarsopties voor het volledige bereik.</string>
-
     <!-- %1$s = local output burst in ms -->
-    <string name="latency_local_format">%1$s (lokale uitgang, exclusief de Bluetooth-verbinding)</string>
 
     <!-- Headroom — how much gain this output can take, and what decides it -->
-    <string name="headroom_format">%1$s · %2$s</string>
-    <string name="headroom_limited">piekbegrensd</string>
-    <string name="headroom_thermal">verlaagd, apparaat is warm</string>
-    <string name="headroom_unlimited_path">geen begrenzer, beperkt</string>
 
     <!-- Service notifications -->
-    <string name="service_channel_name">LeapBoost-audioservice</string>
+    <string name="service_channel_name">LeapWoofer-audioservice</string>
     <string name="service_channel_desc">Houdt de audioboost actief terwijl het scherm uit is</string>
     <string name="service_boost_active">Harder staat aan</string>
     <string name="service_boost_and_enhance">%s · harder</string>
@@ -135,24 +77,10 @@
     <string name="tile_enhance_only">Verbeteren</string>
 
     <!-- Hardware facts -->
-    <string name="dolby_active">Dolby Atmos ✓</string>
-    <string name="spatializer_active">Ruimtelijke audio ✓</string>
-    <string name="engine_label">Engine: %s</string>
-    <string name="hardware_title">Hardware</string>
-    <string name="hardware_thermal_warning">Apparaat is warm — het boostplafond is verlaagd om de versterker te beschermen.</string>
-    <string name="hardware_spatializer_note">Ruimtelijke audio van het systeem staat aan; LeapBoost heeft de eigen verbreding teruggeschroefd om het middenbeeld niet uit te smeren.</string>
-    <string name="hardware_multipoint_note">Er is meer dan één Bluetooth-uitgang verbonden. De verwerking volgt de uitgang die daadwerkelijk afspeelt.</string>
 
     <!-- Device profiles -->
-    <string name="profile_loaded">%s — profiel geladen</string>
-    <string name="profile_none">%s — geen opgeslagen profiel</string>
-    <string name="profile_saved">Profiel opgeslagen voor %s</string>
-    <string name="save_profile">Profiel opslaan</string>
 
     <!-- Battery optimisation -->
-    <string name="battery_opt_title">Batterijoptimalisatie</string>
-    <string name="battery_opt_message">Schakel batterijoptimalisatie uit zodat LeapBoost actief blijft als het scherm uit is.</string>
-    <string name="settings_label">Instellingen</string>
     <string name="cancel_label">Annuleren</string>
 
     <!-- Kant-en-klare modi en onderdelen die uit kunnen -->

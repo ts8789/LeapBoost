@@ -1,8 +1,7 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
-import com.example.leapboost.AudioController.Preset
-import com.example.leapboost.HardwareProfile.CodecTier
-import com.example.leapboost.HardwareProfile.Route
+import de.meepire.leapwoofer.AudioController.Preset
+import de.meepire.leapwoofer.HardwareProfile.Route
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,7 +27,7 @@ class PlatformChainTest {
         attenuationDb: Float = 0f,
         gaming: Boolean = false
     ) = PlatformChain.of(
-        Voicing.tone(true, preset, Feature.ALL, route, CodecTier.UNKNOWN, attenuationDb),
+        Voicing.tone(true, preset, Feature.ALL, route, attenuationDb),
         Voicing.density(true, gaming, preset), boostDb, route, attenuationDb, gaming
     )
 
@@ -71,7 +70,7 @@ class PlatformChainTest {
     @Test
     fun `the platform effect sounds like the software filters`() {
         for (preset in listOf(Preset.BASS, Preset.VOCAL)) for (gaming in listOf(false, true)) {
-            val filters = Voicing.tone(true, preset, Feature.ALL, Route.WIRED, CodecTier.UNKNOWN, 0f)
+            val filters = Voicing.tone(true, preset, Feature.ALL, Route.WIRED, 0f)
             // Density off, to hear the tone stage alone.
             val chain = PlatformChain.of(filters, 0f, 0f, Route.WIRED, 0f, gaming)
             for (hz in listOf(40.0, 60.0, 90.0, 150.0, 300.0, 1000.0, 3200.0, 8000.0, 14000.0)) {

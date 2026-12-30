@@ -1,6 +1,6 @@
-package com.example.leapboost.capture
+package de.meepire.leapwoofer
 
-import com.example.leapboost.Voicing
+import de.meepire.leapwoofer.Voicing
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.log10

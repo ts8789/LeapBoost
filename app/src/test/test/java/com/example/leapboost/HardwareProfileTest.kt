@@ -1,4 +1,4 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import android.media.AudioDeviceInfo
 import android.os.PowerManager

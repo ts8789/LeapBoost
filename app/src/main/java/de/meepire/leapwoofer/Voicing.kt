@@ -1,7 +1,6 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import android.content.SharedPreferences
-import com.example.leapboost.capture.Biquad
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.pow
@@ -120,7 +119,6 @@ object Voicing {
         preset: AudioController.Preset,
         features: Set<Feature>,
         route: HardwareProfile.Route,
-        codecTier: HardwareProfile.CodecTier,
         attenuationDb: Float
     ): List<Filter> {
         if (!enhance) return List(TONE_FILTERS) { NOTHING }
@@ -132,7 +130,7 @@ object Voicing {
             (attenuationDb - if (speaker) 0f else HEADPHONE_REFERENCE_DB).coerceIn(0f, MAX_FULLNESS_DROP_DB)
         } else 0f
         // Lifting air over a lossy link amplifies the codec's artefacts more than it reveals detail.
-        val air = HardwareProfile.airScaleFor(codecTier)
+        val air = 1f
 
         // What a phone speaker cannot play it only turns into heat and rattle. Taking it out
         // leaves the amplifier free for what is audible — including the bass one octave up.

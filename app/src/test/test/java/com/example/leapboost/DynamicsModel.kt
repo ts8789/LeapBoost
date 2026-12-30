@@ -1,4 +1,4 @@
-package com.example.leapboost
+package de.meepire.leapwoofer
 
 import kotlin.math.PI
 import kotlin.math.abs
