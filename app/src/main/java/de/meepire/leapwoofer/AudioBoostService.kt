@@ -183,6 +183,14 @@ class AudioBoostService : Service() {
         prefs().edit { putBoolean(KEY_GAMING_MODE, enabled) }
     }
 
+    /** Test microphone boost — lives only in the hidden developer box. */
+    var micBoostEnabled: Boolean
+        get() = audioController.micBoostEnabled
+        set(enabled) {
+            audioController.setMicBoostEnabled(enabled)
+            prefs().edit { putBoolean("mic_boost_enabled", enabled) }
+        }
+
     // ── Plumbing ──────────────────────────────────────────────────────────────
 
     private fun prefs() = getSharedPreferences(PREFS, MODE_PRIVATE)

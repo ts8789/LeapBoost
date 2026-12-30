@@ -1,10 +1,12 @@
 package de.meepire.leapwoofer
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
@@ -20,6 +22,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
@@ -36,6 +39,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var gamingModeText: TextView
     private lateinit var callBoostText: TextView
     private lateinit var bootStartText: TextView
+    private lateinit var secretBox: LinearLayout
+    private lateinit var micBoostSwitch: MaterialSwitch
+    private lateinit var micBoostText: TextView
+    private lateinit var logoIcon: android.widget.ImageView
     private lateinit var modeStatus: TextView
     private lateinit var boostButton: MaterialButton
     private lateinit var featurePanel: LinearLayout
@@ -167,7 +174,24 @@ class MainActivity : AppCompatActivity() {
         compareButton = findViewById(R.id.compareButton)
         effectsFailedBanner = findViewById(R.id.effectsFailedBanner)
         retryEffectsButton = findViewById(R.id.retryEffectsButton)
+        secretBox = findViewById(R.id.secretBox)
+        micBoostSwitch = findViewById(R.id.micBoostSwitch)
+        micBoostText = findViewById(R.id.micBoostText)
+        logoIcon = findViewById(R.id.logoIcon)
         effectsFailedBanner.visibility = View.GONE
+
+        var logoClicks = 0
+        var lastClick = 0L
+        logoIcon.setOnClickListener {
+            val now = System.currentTimeMillis()
+            if (now - lastClick > 1500) logoClicks = 0
+            lastClick = now
+            logoClicks++
+            if (logoClicks >= 10) {
+                logoClicks = 0
+                secretBox.visibility = if (secretBox.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            }
+        }
 
         retryEffectsButton.setOnClickListener { audioService?.audioController?.retrySetup() }
 
@@ -217,11 +241,22 @@ class MainActivity : AppCompatActivity() {
             if (!syncing) audioService?.setGamingModeEnabled(isChecked)
         }
 
+        micBoostSwitch.setOnCheckedChangeListener { _, isChecked ->
+            handleAccentSwitch(micBoostSwitch, micBoostText, isChecked)
+            if (syncing) return@setOnCheckedChangeListener
+            if (isChecked && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 2001)
+                micBoostSwitch.isChecked = false
+                return@setOnCheckedChangeListener
+            }
+            audioService?.micBoostEnabled = isChecked
+        }
     }
 
     private fun loadSavedState() {
         val prefs = getSharedPreferences(AudioBoostService.PREFS, Context.MODE_PRIVATE)
-        val savedBootStart = prefs.getBoolean(AudioBoostService.KEY_BOOT_START, false)
+        val savedBootStart = prefs.getBoolean(AudioBoostService.KEY_BOOT_START, true)
         val savedCallBoost = prefs.getBoolean(AudioBoostService.KEY_CALL_BOOST, false)
         val savedGaming = prefs.getBoolean(AudioBoostService.KEY_GAMING_MODE, false)
 
@@ -252,6 +287,9 @@ class MainActivity : AppCompatActivity() {
 
             gamingModeSwitch.isChecked = ctrl.gamingModeEnabled
             handleAccentSwitch(gamingModeSwitch, gamingModeText, ctrl.gamingModeEnabled)
+
+            micBoostSwitch.isChecked = ctrl.micBoostEnabled
+            handleAccentSwitch(micBoostSwitch, micBoostText, ctrl.micBoostEnabled)
         } finally {
             syncing = false
         }

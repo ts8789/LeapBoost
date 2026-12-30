@@ -24,7 +24,7 @@ class BootReceiver : BroadcastReceiver() {
         ) return
 
         val prefs = context.getSharedPreferences(AudioBoostService.PREFS, Context.MODE_PRIVATE)
-        val bootStart = prefs.getBoolean(AudioBoostService.KEY_BOOT_START, false)
+        val bootStart = prefs.getBoolean(AudioBoostService.KEY_BOOT_START, true)
         val boostLevel = prefs.getFloat(AudioBoostService.KEY_BOOST, 0f)
         val enhance = prefs.getBoolean(AudioBoostService.KEY_ENHANCE, false)
         val callBoost = prefs.getBoolean(AudioBoostService.KEY_CALL_BOOST, false)
