@@ -18,9 +18,22 @@ android {
 
     }
 
+    signingConfigs {
+        create("release") {
+            // Secrets come from the environment (CI) or from the local keystore folder.
+            val store = System.getenv("SIGNING_KEYSTORE_PATH") ?: rootProject.file("release.jks").absolutePath
+            storeFile = file(store)
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: rootProject.file("keystore-credentials.txt")
+                .takeIf { it.exists() }?.readLines()?.firstOrNull { it.startsWith("STORE_PW=") }?.substringAfter("=")
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "leapwoofer"
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: rootProject.file("keystore-credentials.txt")
+                .takeIf { it.exists() }?.readLines()?.firstOrNull { it.startsWith("KEY_PW=") }?.substringAfter("=")
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = null
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
