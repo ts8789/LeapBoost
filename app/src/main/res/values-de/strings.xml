@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="list_separator">", "</string>
+    <string name="boost_label">Lauter</string>
+    <string name="start_on_boot_label">Beim Start laden</string>
+
+    <string name="enhance_hint_dolby">Dolby Atmos ist aktiv und verändert den Klang nach LeapWoofer. Schalte es in Einstellungen › Töne › Klangqualität und Effekte aus für ein sauberes Ergebnis.</string>
+    <string name="enhance_hint_legacy">Dieses Gerät hat noch keinen Multiband-Engine – die Modi laufen auf dem klassischen Equalizer mit gröberer Kurve.</string>
+
+    <string name="call_boost_label">Anrufe verstärken</string>
+    <string name="call_boost_hint">Hebt die Anruflautstärke automatisch auf Maximum, sobald ein Anruf eingeht (Mobilfunk oder Internet). LeapWoofer kann den Klang von Anrufen nicht auf jedem Gerät ändern – hier wird nur die Lautstärke geregelt.</string>
+
+    <string name="gaming_mode_label">Gaming-Modus</string>
+    <string name="gaming_mode_hint">Verkürzt die Verarbeitungskette auf Equalizer, Boost und Spitzenschutz. Multiband-Kompression glättet harte Einschläge und Stereo-Verbreiterung verwischt die Ortung – in Spielen zählt Präzision mehr als Breite.</string>
+    <string name="gaming_mode_active">Gaming-Modus aktiv – Kompression und Verbreiterung sind aus für knackigere Einschläge und genauere Ortung.</string>
+
+    <string name="compare_button_label">Zum Vergleichen halten</string>
+    <string name="compare_active_label">Loslassen zum Zurückstellen</string>
+
+    <string name="effects_failed_title">Audioeffekte nicht verfügbar</string>
+    <string name="effects_failed_message">LeapWoofer konnte sich nicht mit dem Audio-System verbinden. Das kann direkt nach dem Start passieren – versuche es erneut.</string>
+    <string name="retry_button">Erneut</string>
+
+    <string name="preset_balanced">Zum Hören</string>
+    <string name="preset_vocal">Stimmen</string>
+    <string name="preset_bass">Tiefer Bass</string>
+    <string name="preset_movie">Kino</string>
+    <string name="preset_night">Nacht</string>
+    <string name="preset_ultra">Signature</string>
+    <string name="device_label">Gerät:</string>
+
+    <string name="device_bluetooth">Bluetooth</string>
+    <string name="device_ble_audio">LE Audio</string>
+    <string name="device_hearing_aid">Hörgerät</string>
+    <string name="device_wired_headphones">Kabelkopfhörer</string>
+    <string name="device_usb_audio">USB-Audio</string>
+    <string name="device_hdmi">HDMI-Ausgang</string>
+    <string name="device_line_out">Line-out</string>
+    <string name="device_speaker">Gerätelautsprecher</string>
+    <string name="device_earpiece">Hörer</string>
+    <string name="device_unknown">Unbekanntes Gerät</string>
+
+    <string name="service_channel_name">LeapWoofer Audio-Dienst</string>
+    <string name="service_channel_desc">Hält die Klangverstärkung auch bei ausgeschaltetem Bildschirm aktiv</string>
+    <string name="service_boost_active">Lauter ist an</string>
+    <string name="service_boost_and_enhance">%s · lauter</string>
+    <string name="service_enhance_only">Klang: %s</string>
+    <string name="service_boost_off">Aus – tippen, um einen Klang zu wählen</string>
+    <string name="service_stop">Stoppen</string>
+    <string name="service_running">● Läuft im Hintergrund</string>
+    <string name="service_stopped">○ Dienst läuft nicht</string>
+
+    <string name="tile_off">Aus</string>
+    <string name="tile_enhance_only">Klang</string>
+
+    <string name="cancel_label">Abbrechen</string>
+
+    <string name="modes_title">Wähle deinen Klang</string>
+    <string name="mode_off_hint">Tippe auf einen – du hörst ihn sofort.</string>
+    <string name="mode_on_hint">Jetzt an: %s. Nochmal tippen zum Ausschalten.</string>
+    <string name="preset_balanced_hint">Natürliche Balance für jeden Song</string>
+    <string name="preset_ultra_hint">Voller Bass, Details und Breite</string>
+    <string name="preset_bass_hint">Tiefer, mit mehr Druck</string>
+    <string name="preset_vocal_hint">Die Stimme näher und klarer</string>
+    <string name="preset_movie_hint">Breit, mit klareren Dialogen</string>
+    <string name="preset_night_hint">Hebt Leises an, zähmt Lautes</string>
+    <string name="features_title">Extras</string>
+    <string name="features_hint">Tippen zum Ein- oder Ausschalten. Die Einstellungen sind für dich vorgegeben.</string>
+    <string name="boost_hint">Hebt die Lautstärke und schützt die Spitzen</string>
+    <string name="feature_bass">Bass</string>
+    <string name="feature_bass_hint">Tiefe in den Bässen</string>
+    <string name="feature_clarity">Klarheit</string>
+    <string name="feature_clarity_hint">Details in Stimmen und Instrumenten</string>
+    <string name="feature_space">Raum</string>
+    <string name="feature_space_hint">Eine breitere Bühne</string>
+    <string name="feature_fullness">Fülle bei leiser Wiedergabe</string>
+    <string name="feature_fullness_hint">Bass, den du auch leise noch hörst</string>
+    <string name="device_name_label">Gerätename:</string>
+    <string name="device_type_label">Gerätetyp:</string>
+</resources>
