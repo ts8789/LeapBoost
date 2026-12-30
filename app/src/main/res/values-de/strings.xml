@@ -10,9 +10,9 @@
     <string name="call_boost_label">Anrufe verstärken</string>
     <string name="call_boost_hint">Hebt die Anruflautstärke automatisch auf Maximum, sobald ein Anruf eingeht (Mobilfunk oder Internet). LeapWoofer kann den Klang von Anrufen nicht auf jedem Gerät ändern – hier wird nur die Lautstärke geregelt.</string>
 
-    <string name="gaming_mode_label">Gaming-Modus</string>
-    <string name="gaming_mode_hint">Verkürzt die Verarbeitungskette auf Equalizer, Boost und Spitzenschutz. Multiband-Kompression glättet harte Einschläge und Stereo-Verbreiterung verwischt die Ortung – in Spielen zählt Präzision mehr als Breite.</string>
-    <string name="gaming_mode_active">Gaming-Modus aktiv – Kompression und Verbreiterung sind aus für knackigere Einschläge und genauere Ortung.</string>
+    <string name="gaming_mode_label">Performance-Modus</string>
+    <string name="gaming_mode_hint">Verkürzt die Verarbeitungskette auf Equalizer, Boost und Spitzenschutz. Multiband-Kompression glättet harte Einschläge und Stereo-Verbreiterung verwischt die Ortung – bei Musik und Spielen zählt Präzision mehr als Breite.</string>
+    <string name="gaming_mode_active">Performance-Modus aktiv – Kompression und Verbreiterung sind aus für knackigere Einschläge und genauere Ortung.</string>
 
     <string name="compare_button_label">Zum Vergleichen halten</string>
     <string name="compare_active_label">Loslassen zum Zurückstellen</string>

@@ -28,9 +28,9 @@
     <string name="call_boost_hint">Raises call volume to maximum automatically when a call starts (cellular or internet). LeapWoofer cannot change the tone of call audio on every device — this only controls volume.</string>
 
     <!-- Gaming mode -->
-    <string name="gaming_mode_label">Gaming mode</string>
-    <string name="gaming_mode_hint">Shortens the processing chain to equalizer, boost and peak protection. Multiband compression softens sharp hits and stereo widening blurs direction — in games, precision matters more than width.</string>
-    <string name="gaming_mode_active">Gaming mode is on — compression and widening are off for sharper hits and more precise direction.</string>
+    <string name="gaming_mode_label">Performance mode</string>
+    <string name="gaming_mode_hint">Shortens the processing chain to equalizer, boost and peak protection. Multiband compression softens sharp hits and stereo widening blurs direction — precision matters more than width.</string>
+    <string name="gaming_mode_active">Performance mode is on — compression and widening are off for sharper hits and more precise direction.</string>
 
     <!-- Hold to compare -->
     <string name="compare_button_label">Hold to compare</string>

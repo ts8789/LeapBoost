@@ -25,9 +25,9 @@
     <string name="call_boost_hint">Zet het gespreksvolume automatisch op maximaal zodra een gesprek begint (bellen of via internet). LeapWoofer kan niet op elk apparaat de klank van gesprekken aanpassen — dit regelt alleen het volume.</string>
 
     <!-- Gaming mode -->
-    <string name="gaming_mode_label">Gamemodus</string>
+    <string name="gaming_mode_label">Prestatiemodus</string>
     <string name="gaming_mode_hint">Verkort de verwerkingsketen tot equalizer, boost en piekbeveiliging. Multibandcompressie verzacht scherpe klappen en stereoverbreding vervaagt de richting — bij gamen is precisie belangrijker dan breedte.</string>
-    <string name="gaming_mode_active">Gamemodus staat aan — compressie en verbreding zijn uit voor scherpere klappen en een preciezere richting.</string>
+    <string name="gaming_mode_active">Prestatiemodus staat aan — compressie en verbreding zijn uit voor scherpere klappen en een preciezere richting.</string>
 
     <!-- Hold to compare -->
     <string name="compare_button_label">Ingedrukt houden om te vergelijken</string>
