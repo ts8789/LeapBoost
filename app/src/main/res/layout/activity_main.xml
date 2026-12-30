@@ -241,7 +241,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:stepSize="0.5"
+                        android:stepSize="0.1"
                         android:valueFrom="0"
                         android:valueTo="10"
                         app:haloRadius="0dp"

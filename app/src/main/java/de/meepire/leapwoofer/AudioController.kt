@@ -33,10 +33,15 @@ class AudioController(private val context: Context) {
         const val BOOST_ON = 6f
 
         /**
-         * Boost used to be a slider. Every reader of a stored boost goes through this, so any
-         * value an older build saved means the same thing today: on.
+         * Old builds only stored 0 or an arbitrary value and mapped every nonzero value to
+         * [BOOST_ON]. The slider now uses the full 0–10 scale, so values inside it are kept as
+         * the user set them; values above the scale are legacy and still map to "on".
          */
-        fun migrateBoost(level: Float): Float = if (level > 0f) BOOST_ON else 0f
+        fun migrateBoost(level: Float): Float = when {
+            level <= 0f -> 0f
+            level > MAX_BOOST_PERCENT -> BOOST_ON
+            else -> level
+        }
 
         private const val CHANNELS = 2
 

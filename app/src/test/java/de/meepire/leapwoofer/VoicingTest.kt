@@ -163,8 +163,11 @@ class VoicingTest {
     @Test
     fun `whatever boost an older build saved now means on`() {
         assertEquals(0f, AudioController.migrateBoost(0f), 0f)
-        for (saved in listOf(0.5f, 5f, 10f, 50f, 100f)) {
-            assertEquals(AudioController.BOOST_ON, AudioController.migrateBoost(saved), 0f)
+        for (saved in listOf(0.5f, 5f, 10f)) {
+            assertEquals(saved, AudioController.migrateBoost(saved), 0f)
+        }
+        for (legacy in listOf(50f, 100f)) {
+            assertEquals(AudioController.BOOST_ON, AudioController.migrateBoost(legacy), 0f)
         }
     }
 }
