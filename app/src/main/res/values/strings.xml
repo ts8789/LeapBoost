@@ -3,7 +3,7 @@
     <!-- Default (English). Translations: values-ar, values-nl. -->
 
     <string name="app_name" translatable="false">LeapWoofer</string>
-    <string name="boost_label">Louder</string>
+    <string name="boost_label">Volume boost</string>
     <string name="start_on_boot_label">Start on boot</string>
 
     <!-- Sound enhancement -->

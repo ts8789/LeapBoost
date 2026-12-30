@@ -154,6 +154,15 @@ class AudioBoostService : Service() {
         savePrefs()
     }
 
+    /** Boost amount from the slider, 0–10 (0 = off). */
+    fun setBoostLevel(level: Float) {
+        audioController.applyBoost(level)
+        audioController.kickPlaybackIfNeeded()
+        boostLevel = audioController.boostLevel
+        updateNotification()
+        savePrefs()
+    }
+
     /** Plays through [preset], or through none when null. Cancelled features stay cancelled. */
     fun chooseMode(preset: AudioController.Preset?) {
         if (preset != null) audioController.applyPreset(preset)

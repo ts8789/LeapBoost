@@ -292,6 +292,25 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/boostButton"
                         style="@style/Widget.BoostX.Choice.Feature" />
+                    <com.google.android.material.slider.Slider
+                        android:id="@+id/boostSlider"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:stepSize="0.5"
+                        android:valueFrom="0"
+                        android:valueTo="10"
+                        app:haloRadius="0dp"
+                        app:thumbElevation="0dp"
+                        app:thumbHeight="80dp"
+                        app:thumbRadius="12dp"
+                        app:thumbTrackGapSize="20dp"
+                        app:thumbWidth="28dp"
+                        app:tickVisible="false"
+                        app:trackColorActive="@color/neon_yellow"
+                        app:trackHeight="40dp"
+                        app:trackInsideCornerSize="8dp"
+                        app:trackStopIndicatorSize="0dp" />
                 </LinearLayout>
 
                 <LinearLayout

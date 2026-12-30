@@ -30,6 +30,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
 
 class MainActivity : AppCompatActivity() {
 
@@ -45,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var logoIcon: android.widget.ImageView
     private lateinit var modeStatus: TextView
     private lateinit var boostButton: MaterialButton
+    private lateinit var boostSlider: Slider
     private lateinit var featurePanel: LinearLayout
     private lateinit var serviceStatusView: TextView
     private lateinit var compareButton: MaterialButton
@@ -169,6 +171,7 @@ class MainActivity : AppCompatActivity() {
         bootStartText = findViewById(R.id.bootStartText)
         modeStatus = findViewById(R.id.modeStatus)
         boostButton = findViewById(R.id.boostButton)
+        boostSlider = findViewById(R.id.boostSlider)
         featurePanel = findViewById(R.id.featurePanel)
         serviceStatusView = findViewById(R.id.serviceStatus)
         compareButton = findViewById(R.id.compareButton)
@@ -222,6 +225,13 @@ class MainActivity : AppCompatActivity() {
         }
         boostButton.setOnClickListener {
             audioService?.setBoostEnabled(boostButton.isChecked)
+            showSoundChoices()
+        }
+
+        boostSlider.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser) return@addOnChangeListener
+            // The slider is the boost amount itself: any value above 0 means Louder is on.
+            audioService?.setBoostLevel(value)
             showSoundChoices()
         }
 
@@ -309,10 +319,12 @@ class MainActivity : AppCompatActivity() {
         for ((feature, button) in featureButtons) {
             showChoice(button, feature.labelRes, feature.hintRes, feature in features)
         }
-        showChoice(
-            boostButton, R.string.boost_label, R.string.boost_hint,
-            prefs.getFloat(AudioBoostService.KEY_BOOST, 0f) > 0f
-        )
+        val boost = prefs.getFloat(AudioBoostService.KEY_BOOST, 0f)
+        boostButton.text = getString(R.string.boost_label)
+        boostButton.isChecked = boost > 0f
+        boostButton.setTextColor(ContextCompat.getColor(this, if (boost > 0f) R.color.black else R.color.white))
+        boostSlider.value = boost.coerceIn(boostSlider.valueFrom, boostSlider.valueTo)
+        boostSlider.isEnabled = mode != null
 
         modeStatus.text = if (mode == null) getString(R.string.mode_off_hint)
         else getString(R.string.mode_on_hint, getString(mode.labelRes))

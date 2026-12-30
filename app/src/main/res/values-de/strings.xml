@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="list_separator">", "</string>
-    <string name="boost_label">Lauter</string>
+    <string name="boost_label">Lautstärkeanhebung</string>
     <string name="start_on_boot_label">Beim Start laden</string>
 
     <string name="enhance_hint_dolby">Dolby Atmos ist aktiv und verändert den Klang nach LeapWoofer. Schalte es in Einstellungen › Töne › Klangqualität und Effekte aus für ein sauberes Ergebnis.</string>
