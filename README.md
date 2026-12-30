@@ -12,5 +12,5 @@ Fork von [BoostX](https://github.com/AumGupta/BoostX) (MIT-Lizenz), basierend au
 - Autostart über den „Start on Boot“-Schalter (BOOT_COMPLETED / QUICKBOOT_POWERON)
 - Paket `de.meepire.leapwoofer`, `targetSdk = 30`, `minSdk = 24`
 
-Build: `./gradlew assembleRelease` (JDK 17, Android SDK 35). Release ist absichtlich
-**unsigniert** (kein Test-signing). APK: `apk/LeapWoofer-3.0-release-unsigned.apk`.
+Build: `./gradlew assembleRelease` (JDK 17, Android SDK 35). Release wird mit dem Projekt-Keystore signiert (CI über GitHub-Secrets).
+APK: `apk/LeapWoofer-3.0-release.apk`.
